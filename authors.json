@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "regions": {
+    "default": {
+      "description": "Listed US counties (or whole states where counties is 'all'), plus any virtual event. Matching is by county, so each extracted event must carry state and county.",
+      "country": "US",
+      "virtual": true,
+      "areas": [
+        {
+          "label": "Colorado: Front Range and high country",
+          "state": "CO",
+          "counties": ["Larimer", "Weld", "Boulder", "Broomfield", "Adams", "Denver", "Arapahoe", "Jefferson", "Douglas", "El Paso", "Summit", "Clear Creek", "Lake", "Park", "Chaffee", "Routt", "Gunnison"]
+        },
+        {
+          "label": "Taos",
+          "state": "NM",
+          "counties": ["Taos"]
+        },
+        {
+          "label": "Research Triangle: Capital Area MPO (CAMPO) and Triangle West TPO (formerly DCHC MPO)",
+          "state": "NC",
+          "counties": ["Wake", "Durham", "Orange", "Chatham", "Franklin", "Granville", "Harnett", "Johnston"],
+          "source": "campo-nc.us/about-us/mpo-101 and twtpo.org/who-we-are. Wake and Durham are whole. The rest are partly inside an MPO boundary but are matched whole here."
+        },
+        {
+          "label": "Philadelphia: Delaware Valley Regional Planning Commission (DVRPC), Pennsylvania counties",
+          "state": "PA",
+          "counties": ["Bucks", "Chester", "Delaware", "Montgomery", "Philadelphia"],
+          "source": "dvrpc.org/about"
+        },
+        {
+          "label": "Southern California: Southern California Association of Governments (SCAG) plus San Diego",
+          "state": "CA",
+          "counties": ["Imperial", "Los Angeles", "Orange", "Riverside", "San Bernardino", "Ventura", "San Diego"],
+          "source": "SCAG regional guide (six counties). San Diego is a separate MPO (SANDAG)."
+        },
+        {
+          "label": "Massachusetts",
+          "state": "MA",
+          "counties": "all"
+        }
+      ]
+    },
+    "anywhere": {
+      "description": "Any location worldwide, plus any virtual event",
+      "anywhere": true,
+      "virtual": true
+    }
+  },
+  "source_types": {
+    "html": "Fetch, strip to main content, hash. If changed, extract events from the diff (LLM).",
+    "tribe": "WordPress 'The Events Calendar' REST endpoint. Returns JSON. No LLM needed.",
+    "aggregator": "Third-party listing page (Bandsintown, JamBase). Try JSON-LD first, LLM only as fallback.",
+    "search": "No known page. Monthly discovery via web search only."
+  },
+  "source_status": {
+    "confirmed": "Read during setup and it lists events.",
+    "unverified": "URL comes from secondary sources. Check it works and lists dates.",
+    "inferred": "URL guessed from site structure. Check before relying on it."
+  },
+  "authors": [
+    {
+      "slug": "camille-dungy",
+      "name": "Camille T. Dungy",
+      "aliases": ["Camille Dungy"],
+      "kind": "author",
+      "region": "default",
+      "discover": true,
+      "sources": [
+        {"url": "https://camilledungy.com/calendar/", "type": "html", "status": "confirmed"}
+      ],
+      "notes": "Fort Collins (CSU). Her calendar page had every upcoming event; open search found none of them."
+    },
+    {
+      "slug": "paolo-bacigalupi",
+      "name": "Paolo Bacigalupi",
+      "aliases": [],
+      "kind": "author",
+      "region": "anywhere",
+      "discover": true,
+      "sources": [],
+      "notes": "Western Slope (Paonia). No events page found. Has appeared at Mountain Words festival (Crested Butte)."
+    },
+    {
+      "slug": "gillian-welch",
+      "name": "Gillian Welch",
+      "aliases": ["Gillian Welch & David Rawlings", "Gillian Welch and David Rawlings", "Welch & Rawlings"],
+      "kind": "musician",
+      "region": "default",
+      "discover": true,
+      "sources": [
+        {"url": "https://gillianwelch.com/tour/", "type": "html", "status": "unverified"}
+      ],
+      "notes": "Usually tours as a duo with David Rawlings. Has played Red Rocks."
+    },
+    {
+      "slug": "valerie-june",
+      "name": "Valerie June",
+      "aliases": [],
+      "kind": "musician",
+      "region": "default",
+      "discover": true,
+      "sources": [
+        {"url": "https://valeriejune.com/tour", "type": "html", "status": "unverified"},
+        {"url": "https://www.jambase.com/band/valerie-june/tour-dates", "type": "aggregator", "status": "unverified"}
+      ],
+      "notes": "Name collides with ordinary words ('June'). Match the exact phrase only."
+    },
+    {
+      "slug": "agnes-obel",
+      "name": "Agnes Obel",
+      "aliases": [],
+      "kind": "musician",
+      "region": "anywhere",
+      "discover": true,
+      "sources": [
+        {"url": "https://agnesobel.os.fan", "type": "html", "status": "unverified"},
+        {"url": "https://www.bandsintown.com/a/358692", "type": "aggregator", "status": "unverified"}
+      ],
+      "notes": "Berlin-based. Her own posts point to the os.fan page for dates. It may be JavaScript-heavy."
+    },
+    {
+      "slug": "jeanette-winterson",
+      "name": "Jeanette Winterson",
+      "aliases": [],
+      "kind": "author",
+      "region": "anywhere",
+      "discover": true,
+      "sources": [],
+      "notes": "Manchester-based. Visiting professor at Oxford, whose talks are sometimes online-only. No single events page found."
+    },
+    {
+      "slug": "emily-st-john-mandel",
+      "name": "Emily St. John Mandel",
+      "aliases": ["Emily Mandel"],
+      "kind": "author",
+      "region": "default",
+      "discover": true,
+      "sources": [],
+      "notes": "Touring 'Exit Party' (2026). No events page found."
+    },
+    {
+      "slug": "eowyn-ivey",
+      "name": "Eowyn Ivey",
+      "aliases": [],
+      "kind": "author",
+      "region": "default",
+      "discover": true,
+      "sources": [
+        {"url": "https://eowynivey.com/wp-json/tribe/events/v1/events", "type": "tribe", "status": "inferred"}
+      ],
+      "notes": "Alaska-based. Her site runs The Events Calendar plugin (seen in its asset paths), so the REST endpoint should exist."
+    },
+    {
+      "slug": "haruki-murakami",
+      "name": "Haruki Murakami",
+      "aliases": ["村上春樹"],
+      "kind": "author",
+      "region": "default",
+      "discover": true,
+      "sources": [],
+      "notes": "Very rare public appearances. Most US ones are in NY or MA. Expect long quiet stretches."
+    },
+    {
+      "slug": "lauren-groff",
+      "name": "Lauren Groff",
+      "aliases": [],
+      "kind": "author",
+      "region": "default",
+      "discover": true,
+      "sources": [],
+      "notes": "Gainesville, FL. Co-owns The Lynx bookstore there. FL is outside the default region, but her virtual talks match."
+    }
+  ]
+}

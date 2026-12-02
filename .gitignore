@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.quarto/
+candidates.json
+Author event tracker handoff.md

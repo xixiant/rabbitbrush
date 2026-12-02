@@ -1,0 +1,153 @@
+# rabbitbrush
+
+Personal website (rubber rabbitbrush) plus an author event tracker.
+
+The site is a Quarto page rendered locally. GitHub Pages serves the repo root, so every push publishes. The tracker is a weekly Claude scheduled task that writes `events.json` to the root, where the site's events page reads it.
+
+## Site
+
+- Edit `index.qmd` and `style.css`, then render: `quarto render index.qmd`. Commit the rendered `index.html` and `index_files/` along with the source.
+- `index.qmd` runs an R chunk (tibble, purrr, htmltools) to build the link cards.
+- `.nojekyll` tells Pages to serve files as-is.
+- No `CNAME` yet. Add one containing `rabbitbrush.net` when the domain's DNS is ready.
+
+## Tracker
+
+```
+                 GitHub Actions (v2, full internet)
+authors.json ──► fetcher: fetch → strip → hash → diff ──► changes.json
+                 + structured parsers (tribe / JSON-LD)       │
+                                                              ▼
+                 Claude scheduled task (weekly, tracker/TASK.md)
+                 1. read changes.json (v1: fetch pages itself)
+                 2. extract events → candidates.json
+                 3. monthly: web search for events not on known pages
+                 4. tracker/rules.py: date, region, dedupe ──► events.json
+                 5. commit, then end with a summary  ──► email
+                                                              │
+events page (Quarto, OJS cell) ◄── fetches /events.json at view time
+```
+
+**Why the split:** the scheduled task's shell can only reach GitHub and package registries. It reads web pages only through its own web tools, which return summaries rather than raw HTML. GitHub Actions has full network access, so the hash-and-diff work will live there.
+
+**Rule of thumb:** code decides whether an event is upcoming, in a region, or a duplicate. Claude reads messy pages and judges fuzzy questions, such as whether a school seminar is open to the public.
+
+### Files
+
+| File | Written by | Purpose |
+|---|---|---|
+| `authors.json` | you | Who to track, region rules, known event pages |
+| `tracker/rules.py` | Claude (v1), you (extend) | Date, region, public, and dedupe checks. Merges into `events.json` |
+| `tracker/TASK.md` | you and Claude | The scheduled task's prompt |
+| `tests/test_rules.py` | Claude | `python -m unittest discover tests` |
+| `events.json` | scheduled task | Published list of matching upcoming events |
+| `state/sent.json` | scheduled task | IDs of events already emailed |
+| `candidates.json` | scheduled task | Raw extracted events for one run. Gitignored |
+| `state/pages/<slug>-<n>.txt`, `.sha256` | fetcher (v2) | Last stripped text and hash of each source page |
+| `changes.json` | fetcher (v2) | What changed since the last run |
+| `.github/workflows/fetch.yml` | you (v2) | Weekly fetcher run |
+
+### Commands
+
+```
+python -m tracker.rules check                       # validate authors.json
+python -m tracker.rules merge candidates.json       # apply rules, update events.json and state/sent.json
+python -m tracker.rules merge candidates.json --dry-run --today 2027-01-04
+python -m unittest discover tests
+```
+
+### Region rules
+
+Defined in `authors.json` under `regions`. Each author uses one.
+
+- **`anywhere`**: everything, worldwide. Used for Agnes Obel, Jeanette Winterson, and Paolo Bacigalupi.
+- **`default`**: in-person events in the listed counties, or anywhere in a state whose `counties` is `"all"`.
+  - CO: Larimer, Weld, Boulder, Broomfield, Adams, Denver, Arapahoe, Jefferson, Douglas, El Paso, Summit, Clear Creek, Lake, Park, Chaffee, Routt, Gunnison
+  - NM: Taos
+  - NC: the counties touched by the Capital Area MPO (CAMPO) and Triangle West TPO (formerly DCHC MPO). Partly covered counties match whole.
+  - PA: the Pennsylvania counties of the Delaware Valley Regional Planning Commission (DVRPC)
+  - CA: the six Southern California Association of Governments (SCAG) counties plus San Diego
+  - MA: the whole state
+- **Both rules:** virtual events always match.
+
+Matching is by county, so every in-person US candidate needs `state` and `county`. A candidate with no county in a county-listed state is dropped and reported.
+
+### Contracts
+
+#### `candidates.json` (scheduled task → rules)
+
+`{"events": [...]}`, using the `events.json` item fields below minus `id`, `name`, and `first_seen`, which the rules fill in. Field rules are in `tracker/TASK.md`.
+
+#### `events.json` (published)
+
+```json
+{
+  "updated_at": "2026-12-07T14:20:00Z",
+  "events": [
+    {
+      "id": "sha1(slug|start|normalized venue)",
+      "slug": "camille-dungy",
+      "name": "Camille T. Dungy",
+      "title": "An Evening with Camille T. Dungy",
+      "start": "2027-03-24",
+      "end": null,
+      "time_local": null,
+      "venue": "Tattered Cover Book Store",
+      "city": "Denver",
+      "county": "Denver",
+      "state": "CO",
+      "country": "US",
+      "virtual": false,
+      "public": true,
+      "url": "https://example.org/event",
+      "source": "calendar",
+      "first_seen": "2026-12-07"
+    }
+  ]
+}
+```
+
+- `start` is an ISO date. Events with no year are dropped.
+- Past events are pruned on every run. An event stays while `end` (or `start`) is today or later, Mountain time.
+- `source` is `calendar` (author's own page), `aggregator`, or `search`. When the same event comes from two sources, the more authoritative one's details win, and `id` and `first_seen` are kept.
+- Duplicates are matched on author, date, city, and state, so venue spelling differences don't create two entries.
+- `public: false` is dropped. `public: null` means unknown, and the page should show it with a "check" flag.
+
+#### `changes.json` (fetcher → scheduled task, v2)
+
+```json
+{
+  "generated_at": "2026-12-07T12:00:00Z",
+  "pages": [
+    {
+      "slug": "camille-dungy",
+      "url": "https://camilledungy.com/calendar/",
+      "type": "html",
+      "changed": true,
+      "added_lines": ["March 24, 2027", "Bowers Writers House, Elizabethtown, PA"],
+      "structured_events": [],
+      "error": null
+    }
+  ]
+}
+```
+
+- The task skips pages with `changed: false`.
+- `structured_events` uses the candidate item shape. Fill it when a parser (tribe API, JSON-LD `@type: Event`) handled the page.
+- `added_lines` holds only lines new since the last run.
+
+### Schedule
+
+- Fetcher (v2): Mondays 05:00 Mountain. Cron is written in UTC, so it shifts an hour with daylight saving.
+- Scheduled task: Mondays, a little after 07:00 Mountain.
+- Discovery search: the first Monday of each month, at most 3 searches per author.
+
+## Who builds what
+
+**Claude (v1):** this skeleton, `tracker/rules.py`, the scheduled task, and a first test run. In v1 the task fetches every source page itself each week.
+
+**You:**
+1. Check the `unverified` and `inferred` sources in `authors.json`. Add event pages for Bacigalupi, Winterson, Mandel, and Groff if they have them.
+2. Build the events page: a Quarto `.qmd` with an OJS cell that fetches `/events.json` when viewed. No re-render is needed when events change.
+3. Build the v2 fetcher in GitHub Actions: fetch, strip, hash, diff, and emit `changes.json`, with parsers for `tribe` and JSON-LD `Event` blocks.
+4. Optional: a distance-based region rule.
