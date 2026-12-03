@@ -149,3 +149,29 @@
   font-weight: 600;
 }
 .view-toggle .count { opacity: 0.6; font-weight: 400; margin-left: 0.25em; }
+
+/* ---------- who's on the list ---------- */
+
+.roster { margin-top: 3em; padding-top: 1.5em; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+.roster h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75em; }
+.roster-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11em, 1fr));
+  gap: 1.25em 2em;
+}
+.roster h3 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+  margin: 0 0 0.5em;
+}
+.roster ul { list-style: none; padding: 0; margin: 0; }
+.roster li { padding: 0.15em 0; }
+.roster li a { text-decoration: none; }
+.roster-count {
+  font-size: 0.75rem;
+  opacity: 0.6;
+  margin-left: 0.45em;
+}
+.roster-note { font-size: 0.8rem; opacity: 0.6; margin-top: 1.25em; }

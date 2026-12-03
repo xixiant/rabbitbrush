@@ -89,6 +89,19 @@ Region rules are defined under `regions`. Each entry uses one.
 
 Matching is by county, so every in-person US candidate needs `state` and `county`. A candidate with no county in a county-listed state is dropped and reported.
 
+### Adding someone
+
+1. Add an entry to `authors` in `authors.json`. Required: `slug` (lowercase-hyphenated), `name`, `kind` (author, musician, comedian, speaker, or venue), `region` (`default` or `anywhere`), `discover` (true for people), `sources` (can be empty), `notes`. Optional: `aliases`, `homepage` (linked from the events page).
+2. Find their events page, if any, and pick its `type` by how the page is built:
+   - Dates visible in the page source: `html`.
+   - A Seated widget (`data-artist-id` in the source): `seated`, with `https://cdn.seated.com/api/tour/<artist-id>?include=tour-events`.
+   - WordPress with The Events Calendar (`tribe-events` in the source): `tribe`, with `<site>/wp-json/tribe/events/v1/events`.
+   - Dates only appear after JavaScript runs (Wix, Squarespace widgets, Elfsight): `rendered`.
+   - No page: leave `sources` empty. The weekly search still covers them.
+3. Run `python -m tracker.rules check`. The next weekly run picks them up.
+
+Sites that block automated readers (a Cloudflare check, a 403) are left alone. Don't work around them.
+
 ### Contracts
 
 #### `candidates.json` (scheduled task → rules)
@@ -158,7 +171,7 @@ Matching is by county, so every in-person US candidate needs `state` and `county
 
 - Fetcher (v2): Mondays 05:00 Mountain. Cron is written in UTC, so it shifts an hour with daylight saving.
 - Scheduled task: Mondays 14:10 UTC (07:10 Mountain in winter, 08:10 in summer). It reads `tracker/TASK.md` each run.
-- Discovery search: the first Monday of each month, at most 3 searches per author.
+- Discovery search: every run, up to 2 searches per person. Unofficial listings (festivals, campuses, bookstores) count.
 
 ## Who builds what
 

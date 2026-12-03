@@ -108,3 +108,42 @@ viewof view = {
     </section>`)}${updated}`;
 }
 ```
+
+```{ojs}
+//| echo: false
+roster = fetch("authors.json", { cache: "no-store" })
+  .then(r => (r.ok ? r.json() : { authors: [] }))
+  .catch(() => ({ authors: [] }))
+```
+
+```{ojs}
+//| echo: false
+{
+  const todayIso = new Date().toLocaleDateString("en-CA");
+  const counts = d3.rollup((data.events ?? []).filter(e => (e.end ?? e.start) >= todayIso), v => v.length, e => e.slug);
+  const groups = [
+    ["Writers", ["author"]],
+    ["Musicians", ["musician"]],
+    ["Comedy and talks", ["comedian", "speaker"]],
+    ["Bookstores", ["venue"]],
+  ];
+  const byName = (a, b) => a.name.split(" ").at(-1).localeCompare(b.name.split(" ").at(-1));
+  const item = a => {
+    const n = counts.get(a.slug) ?? 0;
+    const label = a.homepage ? html`<a href=${a.homepage} target="_blank" rel="noopener">${a.name}</a>` : a.name;
+    return html`<li>${label}${n ? html`<span class="roster-count">${n}</span>` : ""}</li>`;
+  };
+  const sections = groups
+    .map(([title, kinds]) => [title, (roster.authors ?? []).filter(a => kinds.includes(a.kind)).sort(byName)])
+    .filter(([, list]) => list.length);
+  if (!sections.length) return html``;
+  return html`<section class="roster">
+    <h2>Who's on the list</h2>
+    <div class="roster-groups">${sections.map(([title, list]) => html`<div>
+      <h3>${title}</h3>
+      <ul>${list.map(item)}</ul>
+    </div>`)}</div>
+    <p class="roster-note">Numbers are upcoming events found so far, anywhere.</p>
+  </section>`;
+}
+```

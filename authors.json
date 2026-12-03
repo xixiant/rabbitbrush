@@ -94,7 +94,7 @@
     "html": "Read with the web tools. If changed, extract events (LLM).",
     "seated": "Seated tour feed, the JSON the artist's own Seated widget loads. Read with: python -m tracker.fetch seated <url>",
     "rendered": "Page whose tour list is built by JavaScript. Read with: python -m tracker.fetch rendered <url> (headless Chromium).",
-    "tribe": "WordPress 'The Events Calendar' REST endpoint. Returns JSON. No LLM needed.",
+    "tribe": "WordPress 'The Events Calendar' REST feed. Read with: python -m tracker.fetch tribe <url>",
     "aggregator": "Third-party listing page (JamBase). Read with the web tools.",
     "search": "No known page. Monthly discovery via web search only."
   },
@@ -120,7 +120,8 @@
           "status": "confirmed"
         }
       ],
-      "notes": "Fort Collins (CSU). Her calendar page had every upcoming event; open search found none of them."
+      "notes": "Fort Collins (CSU). Her calendar page had every upcoming event; open search found none of them.",
+      "homepage": "https://camilledungy.com/"
     },
     {
       "slug": "paolo-bacigalupi",
@@ -130,7 +131,8 @@
       "region": "anywhere",
       "discover": true,
       "sources": [],
-      "notes": "Western Slope (Paonia). No events page found. Has appeared at Mountain Words festival (Crested Butte)."
+      "notes": "Western Slope (Paonia). No events page found. Has appeared at Mountain Words festival (Crested Butte).",
+      "homepage": "https://windupstories.com/"
     },
     {
       "slug": "gillian-welch",
@@ -150,7 +152,8 @@
           "status": "confirmed"
         }
       ],
-      "notes": "Usually tours as a duo with David Rawlings. Tour page is https://www.gillianwelch-davidrawlings.com/tour, which embeds a Seated widget. The source above is that widget's feed."
+      "notes": "Usually tours as a duo with David Rawlings. Tour page is https://www.gillianwelch-davidrawlings.com/tour, which embeds a Seated widget. The source above is that widget's feed.",
+      "homepage": "https://www.gillianwelch-davidrawlings.com/"
     },
     {
       "slug": "valerie-june",
@@ -166,7 +169,8 @@
           "status": "unverified"
         }
       ],
-      "notes": "Name collides with ordinary words ('June'). Match the exact phrase only."
+      "notes": "Name collides with ordinary words ('June'). Match the exact phrase only.",
+      "homepage": "https://www.valeriejune.com/"
     },
     {
       "slug": "agnes-obel",
@@ -182,7 +186,8 @@
           "status": "confirmed"
         }
       ],
-      "notes": "Berlin-based. Tour dates on her homepage come from a Squarespace tour-dates block (Bandsintown data). The visible list omits years. The rendered output's 'DATES IN PAGE MARKUP' section has the full dates."
+      "notes": "Berlin-based. Tour dates on her homepage come from a Squarespace tour-dates block (Bandsintown data). The visible list omits years. The rendered output's 'DATES IN PAGE MARKUP' section has the full dates.",
+      "homepage": "https://www.agnesobel.com/"
     },
     {
       "slug": "jeanette-winterson",
@@ -192,7 +197,8 @@
       "region": "anywhere",
       "discover": true,
       "sources": [],
-      "notes": "Manchester-based. Visiting professor at Oxford, whose talks are sometimes online-only. No single events page found."
+      "notes": "Manchester-based. Visiting professor at Oxford, whose talks are sometimes online-only. No single events page found.",
+      "homepage": "https://www.jeanettewinterson.com/"
     },
     {
       "slug": "emily-st-john-mandel",
@@ -210,7 +216,8 @@
           "status": "confirmed"
         }
       ],
-      "notes": "Touring 'Exit Party' (2026). Her events page is a Wix page and was empty on Dec 2, 2026, even though she had a Dec 10 Boise event. Discovery search matters here."
+      "notes": "Touring 'Exit Party' (2026). Her events page is a Wix page and was empty on Dec 2, 2026, even though she had a Dec 10 Boise event. Discovery search matters here.",
+      "homepage": "https://www.emilymandel.com/"
     },
     {
       "slug": "eowyn-ivey",
@@ -220,7 +227,8 @@
       "region": "default",
       "discover": true,
       "sources": [],
-      "notes": "Alaska-based. Not touring as of Dec 2026. Monthly discovery search only."
+      "notes": "Alaska-based. Not touring as of Dec 2026. Monthly discovery search only.",
+      "homepage": "https://www.eowynivey.com/"
     },
     {
       "slug": "haruki-murakami",
@@ -232,7 +240,8 @@
       "region": "default",
       "discover": true,
       "sources": [],
-      "notes": "Very rare public appearances. Most US ones are in NY or MA. Expect long quiet stretches."
+      "notes": "Very rare public appearances. Most US ones are in NY or MA. Expect long quiet stretches.",
+      "homepage": "https://harukimurakami.com/"
     },
     {
       "slug": "lauren-groff",
@@ -242,7 +251,156 @@
       "region": "default",
       "discover": true,
       "sources": [],
-      "notes": "Gainesville, FL. Co-owns The Lynx bookstore there. FL is outside the default region, but her virtual talks match."
+      "notes": "Gainesville, FL. Co-owns The Lynx bookstore there. FL is outside the default region, but her virtual talks match.",
+      "homepage": "https://www.laurengroff.com/"
+    },
+    {
+      "slug": "martha-wells",
+      "name": "Martha Wells",
+      "aliases": [],
+      "kind": "author",
+      "region": "default",
+      "discover": true,
+      "sources": [
+        {
+          "url": "https://marthawells.com/about.htm",
+          "type": "html",
+          "status": "unverified"
+        }
+      ],
+      "notes": "College Station, TX. Murderbot Diaries. Her appearances list is a section of the About page (#appear) and may lag. Frequent convention guest: search convention guest lists too.",
+      "homepage": "https://marthawells.com/"
+    },
+    {
+      "slug": "elizabeth-strout",
+      "name": "Elizabeth Strout",
+      "aliases": [],
+      "kind": "author",
+      "region": "default",
+      "discover": true,
+      "sources": [
+        {
+          "url": "https://www.elizabethstrout.com/appearances",
+          "type": "html",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "Maine-based. Her appearances page lists tour dates, sometimes without a year on older entries.",
+      "homepage": "https://www.elizabethstrout.com/"
+    },
+    {
+      "slug": "trevor-noah",
+      "name": "Trevor Noah",
+      "aliases": [],
+      "kind": "comedian",
+      "region": "default",
+      "discover": true,
+      "sources": [
+        {
+          "url": "https://www.trevornoah.com/shows",
+          "type": "rendered",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "Stand-up tours. The shows page is a Seated widget. Its embedded JSON-LD is stale, so read the rendered page.",
+      "homepage": "https://www.trevornoah.com/"
+    },
+    {
+      "slug": "laverne-cox",
+      "name": "Laverne Cox",
+      "aliases": [],
+      "kind": "speaker",
+      "region": "default",
+      "discover": true,
+      "sources": [],
+      "notes": "Actress and advocate. Mostly campus and speaker-series talks, booked through a speaker bureau. No public events page. Her site is behind a Cloudflare check. Discovery search only."
+    },
+    {
+      "slug": "gabrielle-zevin",
+      "name": "Gabrielle Zevin",
+      "aliases": [],
+      "kind": "author",
+      "region": "default",
+      "discover": true,
+      "sources": [
+        {
+          "url": "https://gabriellezevin.com/wp-json/tribe/events/v1/events",
+          "type": "tribe",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "Los Angeles. Her site runs The Events Calendar, so the feed above is structured. Empty as of Dec 2026.",
+      "homepage": "https://gabriellezevin.com/"
+    },
+    {
+      "slug": "min-jin-lee",
+      "name": "Min Jin Lee",
+      "aliases": [],
+      "kind": "author",
+      "region": "default",
+      "discover": true,
+      "sources": [
+        {
+          "url": "https://www.minjinlee.com/events",
+          "type": "html",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "New York. Touring American Hagwon (2026-27). Her events page lists dates with years.",
+      "homepage": "https://www.minjinlee.com/"
+    },
+    {
+      "slug": "emma-donoghue",
+      "name": "Emma Donoghue",
+      "aliases": [],
+      "kind": "author",
+      "region": "default",
+      "discover": true,
+      "sources": [
+        {
+          "url": "https://emmadonoghue.com/",
+          "type": "html",
+          "status": "unverified"
+        }
+      ],
+      "notes": "London, Ontario. Her homepage carries tour dates when she's touring. New novel due spring 2027.",
+      "homepage": "https://emmadonoghue.com/"
+    },
+    {
+      "slug": "helene-wecker",
+      "name": "Helene Wecker",
+      "aliases": [],
+      "kind": "author",
+      "region": "default",
+      "discover": true,
+      "sources": [
+        {
+          "url": "https://www.helenewecker.com/events",
+          "type": "html",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "San Francisco Bay Area. The Golem and the Jinni trilogy. Events page lists dates with years.",
+      "homepage": "https://www.helenewecker.com/"
+    },
+    {
+      "slug": "ibram-x-kendi",
+      "name": "Ibram X. Kendi",
+      "aliases": [
+        "Ibram Kendi"
+      ],
+      "kind": "author",
+      "region": "default",
+      "discover": true,
+      "sources": [
+        {
+          "url": "https://www.ibramxkendi.com/events",
+          "type": "html",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "Frequent campus and conference speaker. Events page lists dates with years.",
+      "homepage": "https://www.ibramxkendi.com/"
     },
     {
       "slug": "boulder-bookstore",
@@ -258,7 +416,8 @@
           "status": "confirmed"
         }
       ],
-      "notes": "1107 Pearl Street, Boulder (Boulder County, CO). Most events are ticketed through Eventbrite, which counts as public. The /events page is split by month and behind a Cloudflare check. Use the list URL above with the web tools only."
+      "notes": "1107 Pearl Street, Boulder (Boulder County, CO). Most events are ticketed through Eventbrite, which counts as public. The /events page is split by month and behind a Cloudflare check. Use the list URL above with the web tools only.",
+      "homepage": "https://boulderbookstore.net/"
     },
     {
       "slug": "tattered-cover",
@@ -274,12 +433,15 @@
           "status": "confirmed"
         }
       ],
-      "notes": "Elfsight calendar covering four stores: Colfax (2526 E Colfax Ave, Denver), Union Station (1701 Wynkoop St, Denver), Aspen Grove (7301 S Santa Fe Dr, Littleton), Stanley Marketplace (2501 Dallas St, Aurora). Set venue to 'Tattered Cover <store>' and look up each store's county. Dates show weekday, month and day without a year: resolve each with python -m tracker.rules date \"Saturday, December 5\"."
+      "notes": "Elfsight calendar covering four stores: Colfax (2526 E Colfax Ave, Denver), Union Station (1701 Wynkoop St, Denver), Aspen Grove (7301 S Santa Fe Dr, Littleton), Stanley Marketplace (2501 Dallas St, Aurora). Set venue to 'Tattered Cover <store>' and look up each store's county. Dates show weekday, month and day without a year: resolve each with python -m tracker.rules date \"Saturday, December 5\".",
+      "homepage": "https://www.tatteredcover.com/"
     }
   ],
   "kinds": {
     "author": "A writer. Every event they appear at.",
     "musician": "A performer. Every show they play.",
-    "venue": "A bookstore or venue. Every public one-off event it hosts. Use the featured author or performer as `name`, not the venue. Skip recurring series such as story times and standing book clubs. Venue events are listed on the page and counted in the summary, but not announced one by one."
+    "venue": "A bookstore or venue. Every public one-off event it hosts. Use the featured author or performer as `name`, not the venue. Skip recurring series such as story times and standing book clubs. Venue events are listed on the page and counted in the summary, but not announced one by one.",
+    "comedian": "A stand-up comedian. Every show and public talk.",
+    "speaker": "Mostly campus and conference talks. Every public appearance."
   }
 }

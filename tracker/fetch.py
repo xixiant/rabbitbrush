@@ -3,14 +3,17 @@
 Usage (from the repo root):
 
     python -m tracker.fetch seated <api-url>
+    python -m tracker.fetch tribe <api-url>
     python -m tracker.fetch rendered <page-url>
 
 seated    Seated's public tour feed (the JSON the artist's own widget loads).
           Prints one candidate per line as JSON, minus county.
+tribe     WordPress "The Events Calendar" REST feed (/wp-json/tribe/events/v1/events).
+          Prints one upcoming event per line as JSON, minus county.
 rendered  Loads the page in headless Chromium so JavaScript-built tour lists
-          appear, then prints the visible text. Any machine-readable date in a
-          `datetime` attribute is printed inline as [YYYY-MM-DD...], because
-          widgets often show "May 14" with no year.
+          appear, then prints the visible text, followed by a DATES IN PAGE
+          MARKUP section pairing each machine-readable date with its nearby
+          text, because widgets often show "May 14" with no year.
           Needs: pip install playwright && python -m playwright install chromium
 """
 
@@ -49,6 +52,34 @@ def fetch_seated(url: str) -> None:
         payload = json.load(r)
     for ev in seated_events(payload):
         print(json.dumps(ev, ensure_ascii=False))
+
+
+def tribe_events(payload: dict) -> list[dict]:
+    out = []
+    for e in payload.get("events", []):
+        v = e.get("venue") if isinstance(e.get("venue"), dict) else {}
+        start, end = (e.get("start_date") or "")[:10], (e.get("end_date") or "")[:10]
+        out.append({
+            "title": e.get("title"),
+            "start": start or None,
+            "end": end if end and end != start else None,
+            "time_local": None if e.get("all_day") else (e.get("start_date") or "")[11:16] or None,
+            "venue": v.get("venue"),
+            "address": ", ".join(x for x in [v.get("city"), v.get("state") or v.get("province"), v.get("country")] if x),
+            "url": e.get("url"),
+        })
+    return out
+
+
+def fetch_tribe(url: str) -> None:
+    sep = "&" if "?" in url else "?"
+    req = urllib.request.Request(f"{url}{sep}per_page=100", headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        payload = json.load(r)
+    for ev in tribe_events(payload):
+        print(json.dumps(ev, ensure_ascii=False))
+    if not payload.get("events"):
+        print("(no upcoming events in the feed)")
 
 
 TAG_DATES_JS = """
@@ -91,13 +122,15 @@ def fetch_rendered(url: str, channel: str | None = None) -> None:
 
 def main(argv=None) -> int:
     args = argv if argv is not None else sys.argv[1:]
-    if len(args) < 2 or args[0] not in ("seated", "rendered"):
+    if len(args) < 2 or args[0] not in ("seated", "tribe", "rendered"):
         print(__doc__)
         return 2
     kind, url = args[0], args[1]
     sys.stdout.reconfigure(encoding="utf-8")
     if kind == "seated":
         fetch_seated(url)
+    elif kind == "tribe":
+        fetch_tribe(url)
     else:
         fetch_rendered(url, channel=args[2] if len(args) > 2 else None)
     return 0
