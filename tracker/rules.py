@@ -231,6 +231,9 @@ def merge(candidates: list[dict], config: dict, existing: list[dict],
             if not ev.get("name") or norm(ev["name"]) == norm(entry["name"]):
                 rejected.append((ev, "venue event needs the featured author as name"))
                 continue
+            if not ev.get("title") or norm(ev["title"]) == norm(ev["name"]):
+                rejected.append((ev, "venue event needs the book or event title as title"))
+                continue
         elif entry and not ev.get("name"):
             ev["name"] = entry["name"]
         ev["virtual"] = bool(ev.get("virtual"))

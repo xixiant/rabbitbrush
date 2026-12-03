@@ -154,6 +154,12 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(events, [])
         self.assertIn("featured author", rejected[0][1])
 
+    def test_venue_event_without_title_is_rejected(self):
+        events, _, rejected = run(ev(slug="boulder-bookstore", name="Darci Meyers", title=None,
+                                     city="Boulder", county="Boulder"))
+        self.assertEqual(events, [])
+        self.assertIn("book or event title", rejected[0][1])
+
     def test_repeat_sighting_refreshes_details(self):
         first, _, _ = run(ev(title=None))
         events, _, _ = run(ev(title="An Evening with Camille T. Dungy"), existing=first)
