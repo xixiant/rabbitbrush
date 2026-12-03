@@ -166,8 +166,14 @@ def fetch_rendered(url: str, channel: str | None = None) -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch(channel=channel) if channel else p.chromium.launch()
         page = browser.new_page(user_agent=UA)
-        page.goto(url, wait_until="networkidle", timeout=60000)
-        page.wait_for_timeout(2000)
+        page.goto(url, wait_until="load", timeout=60000)
+        # Pages with analytics or chat widgets never go network-idle. Give the
+        # tour widget up to 15 seconds, then read whatever has rendered.
+        try:
+            page.wait_for_load_state("networkidle", timeout=15000)
+        except Exception:
+            pass
+        page.wait_for_timeout(3000)
         text = page.evaluate(TAG_DATES_JS)
         browser.close()
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]

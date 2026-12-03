@@ -468,7 +468,7 @@
           "status": "confirmed"
         }
       ],
-      "notes": "CU Boulder's campus calendar, filtered to Lecture/Presentation (about 45 events per 6 months). Keep only talks a curious member of the public would go to: book talks, readings, visiting writers, journalists and scholars, conversations, the Center of the American West, Benson Center and Center for Humanities and the Arts lectures, and film screenings with the filmmaker or writer present. Skip anything with recurring: true, planetarium shows, seminars, colloquia, workshops, trainings, info sessions, student-success and faculty-development talks, alumni receptions and anything outside Colorado. `name` is the speaker, `title` the talk or book. When venue is blank, use 'CU Boulder' and Boulder County.",
+      "notes": "CU Boulder's campus calendar, filtered to Lecture/Presentation (about 45 events per 6 months). Keep only talks a curious member of the public would go to: book talks, readings, visiting writers, journalists and scholars, conversations, the Center of the American West, Benson Center and Center for Humanities and the Arts lectures, and film screenings with the filmmaker or writer present. Skip anything with recurring: true, planetarium shows, seminars, colloquia, workshops, trainings, info sessions, student-success and faculty-development talks, alumni receptions and anything outside Colorado. `name` is the speaker as a person's name, e.g. 'Kyle Harper' for 'The Last Animal'. Never use the host department or a phrase like 'filmmakers'. Take it from `about`. If `about` doesn't name anyone, open the event's `url`. If that names no one either, skip the event. When venue is blank, use 'CU Boulder' and Boulder County.",
       "homepage": "https://calendar.colorado.edu/"
     },
     {
@@ -499,7 +499,7 @@
       "region": "default",
       "discover": true,
       "sources": [],
-      "notes": "Poetry-only bookstore at 1203 13th St, Boulder (Boulder County). As of December 2026 its website (innisfreepoetry.com) redirects to itself endlessly, so there is no readable calendar. Each run: try the homepage once with the web tools in case it's been fixed, then run one search such as \"Innisfree\" Boulder poetry reading 2027. Skip the weekly open reading. Still open? Unconfirmed: no 2026 listings were found in December 2026."
+      "notes": "Poetry-only bookstore at 1203 13th St, Boulder (Boulder County). As of December 2026 its website (innisfreepoetry.com) redirects to itself endlessly, so there is no readable calendar. Each run: try the homepage once with the web tools in case it's been fixed. If it still fails, that is expected: don't list it under Sources that failed and don't alert for it. Then run one search such as \"Innisfree\" Boulder poetry reading 2027. Skip the weekly open reading. Still open? Unconfirmed: no 2026 listings were found in December 2026."
     }
   ],
   "kinds": {
