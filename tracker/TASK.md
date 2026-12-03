@@ -27,7 +27,7 @@ Write every event you find to `candidates.json` (it is gitignored), as `{"events
 | `state` | Two-letter code for US events, else null |
 | `country` | Two-letter ISO code, e.g. `US`, `GB` |
 | `virtual` | true only if the event can be attended online |
-| `public` | true if anyone can attend (ticketed is fine), false if it's for students, members, or invitees only, null if the page doesn't say |
+| `public` | true if anyone can attend. Ticketed concerts, festivals, and bookstore or library events count as public. false if it's for students, members, or invitees only. null only when a campus or school event doesn't say |
 | `url` | The most specific page for the event |
 | `source` | `calendar` (the author's own page), `aggregator`, or `search` |
 
