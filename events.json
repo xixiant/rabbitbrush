@@ -1,4 +1,62 @@
 {
-  "updated_at": null,
-  "events": []
+  "updated_at": "2026-12-03T01:11:32Z",
+  "events": [
+    {
+      "id": "7b05c20ca731e7fff3fe09eb008f1ba65c74d2cf",
+      "slug": "valerie-june",
+      "name": "Valerie June",
+      "title": "Valerie June",
+      "start": "2027-03-13",
+      "end": null,
+      "time_local": null,
+      "venue": "City Winery Philadelphia",
+      "city": "Philadelphia",
+      "county": "Philadelphia",
+      "state": "PA",
+      "country": "US",
+      "virtual": false,
+      "public": null,
+      "url": "https://www.jambase.com/show/valerie-june-city-winery-philadelphia-20270313",
+      "source": "aggregator",
+      "first_seen": "2026-12-02"
+    },
+    {
+      "id": "18c9c22cadaf915fc4ee99fa90317c90dc76cc13",
+      "slug": "valerie-june",
+      "name": "Valerie June",
+      "title": "Valerie June",
+      "start": "2027-03-16",
+      "end": null,
+      "time_local": null,
+      "venue": "City Winery",
+      "city": "Boston",
+      "county": "Suffolk",
+      "state": "MA",
+      "country": "US",
+      "virtual": false,
+      "public": null,
+      "url": "https://www.jambase.com/show/valerie-june-city-winery-20270316",
+      "source": "aggregator",
+      "first_seen": "2026-12-02"
+    },
+    {
+      "id": "97c4bcd8648e3fd0001618c035e9f68d3501bd0a",
+      "slug": "valerie-june",
+      "name": "Valerie June",
+      "title": "Valerie June",
+      "start": "2028-03-16",
+      "end": null,
+      "time_local": null,
+      "venue": "City Winery",
+      "city": "Boston",
+      "county": "Suffolk",
+      "state": "MA",
+      "country": "US",
+      "virtual": false,
+      "public": null,
+      "url": "https://www.jambase.com/show/valerie-june-city-winery-20280316",
+      "source": "aggregator",
+      "first_seen": "2026-12-02"
+    }
+  ]
 }
