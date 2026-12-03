@@ -37,6 +37,10 @@ EVENT_FIELDS = [
     "source", "first_seen",
 ]
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# A repeat sighting never blanks these. A page that omits the county this
+# week doesn't mean the event moved. (`end` is left out: null there is a fact.)
+KEEP_IF_MISSING = ["title", "time_local", "venue", "city", "county", "state",
+                   "country", "public", "url"]
 
 
 # ---------------------------------------------------------------- helpers
@@ -222,7 +226,11 @@ def merge(candidates: list[dict], config: dict, existing: list[dict],
     kept: dict[str, dict] = {}
     for ev in existing:
         if ev.get("slug") in authors and check_date(ev, today) is None:
-            kept[place_key(ev)] = ev
+            if ev.get("country") not in (None, "US"):
+                ev["state"] = None
+            key = place_key(ev)
+            if key not in kept or ev["first_seen"] < kept[key]["first_seen"]:
+                kept[key] = ev
 
     rejected = []
     for raw in candidates:
@@ -238,6 +246,11 @@ def merge(candidates: list[dict], config: dict, existing: list[dict],
         elif entry and not ev.get("name"):
             ev["name"] = entry["name"]
         ev["virtual"] = bool(ev.get("virtual"))
+        # state is a two-letter US code. Anything else ("New Zealand", a
+        # province) would split one event into two in place_key.
+        if ev.get("country") not in (None, "US") or (
+                ev.get("state") and not re.fullmatch(r"[A-Z]{2}", ev["state"])):
+            ev["state"] = None
         reason = evaluate(ev, authors, today)
         if reason:
             rejected.append((ev, reason))
@@ -252,6 +265,9 @@ def merge(candidates: list[dict], config: dict, existing: list[dict],
             # Same event seen again. Keep its id and first_seen, and take the
             # fresh details unless they come from a less authoritative source.
             ev["id"], ev["first_seen"] = old["id"], old["first_seen"]
+            for f in KEEP_IF_MISSING:
+                if ev.get(f) is None and old.get(f) is not None:
+                    ev[f] = old[f]
             kept[key] = ev
 
     # Re-annotate everything, so edits to regions apply to stored events too.

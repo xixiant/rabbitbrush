@@ -171,6 +171,19 @@ class MergeTests(unittest.TestCase):
         events, _, _ = run(ev(title="From a search", source="search"), existing=first)
         self.assertEqual(events[0]["title"], "From her calendar")
 
+    def test_repeat_sighting_keeps_known_county(self):
+        first, _, _ = run(ev(city="Philadelphia", county="Philadelphia", state="PA"))
+        events, _, _ = run(ev(city="Philadelphia", county=None, state="PA"), existing=first)
+        self.assertEqual(events[0]["county"], "Philadelphia")
+        self.assertTrue(events[0]["near"])
+
+    def test_non_us_state_does_not_split_an_event(self):
+        nz = dict(slug="gillian-welch", city="Auckland", county=None, country="NZ")
+        first, _, _ = run(ev(**nz, state=None))
+        events, _, _ = run(ev(**nz, state="New Zealand"), existing=first)
+        self.assertEqual(len(events), 1)
+        self.assertIsNone(events[0]["state"])
+
     def test_already_sent_is_not_new(self):
         first, _, _ = run(ev())
         events, new, _ = run(ev(), existing=first, sent={first[0]["id"]})
