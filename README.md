@@ -60,12 +60,22 @@ python -m tracker.fetch seated <url>                # print a Seated tour feed a
 python -m tracker.fetch rendered <url>              # render a JS page, print text plus markup dates
 python -m tracker.rules merge candidates.json       # apply rules, update events.json and state/sent.json
 python -m tracker.rules merge candidates.json --dry-run --today 2027-01-04
+python -m tracker.rules date "Saturday, December 5"     # resolve a yearless listing from its weekday
 python -m unittest discover tests
 ```
 
-### Region rules
+### People, venues, and regions
 
-Defined in `authors.json` under `regions`. Each author uses one.
+`authors.json` lists people (`kind` author or musician) and venues (`kind` venue, such as Boulder Bookstore and Tattered Cover). Venue entries capture every public one-off event there, with the featured author as `name`.
+
+Nothing is dropped for location. Every upcoming public event is published, with two flags:
+
+- **`near`**: inside the `default` region below. The events page's "Close to us" view shows these. "Everything everywhere" shows all.
+- **`match`**: passes the entry's own region rule. Only these are announced in the weekly summary and phone alert. Venue events are counted, not listed.
+
+A person appearing at a tracked venue is listed once, under the person.
+
+Region rules are defined under `regions`. Each entry uses one.
 
 - **`anywhere`**: everything, worldwide. Used for Agnes Obel, Jeanette Winterson, and Paolo Bacigalupi.
 - **`default`**: in-person events in the listed counties, or anywhere in a state whose `counties` is `"all"`.
@@ -118,7 +128,8 @@ Matching is by county, so every in-person US candidate needs `state` and `county
 - Past events are pruned on every run. An event stays while `end` (or `start`) is today or later, Mountain time.
 - `source` is `calendar` (author's own page), `aggregator`, or `search`. When the same event comes from two sources, the more authoritative one's details win, and `id` and `first_seen` are kept.
 - Duplicates are matched on author, date, city, and state, so venue spelling differences don't create two entries.
-- `public: false` is dropped. `public: null` means unknown, and the page should show it with a "check" flag.
+- `public: false` is dropped. `public: null` means unknown, and the page shows it with a "check" flag.
+- `near` and `match` are booleans set by the rules on every run (see People, venues, and regions).
 
 #### `changes.json` (fetcher → scheduled task, v2)
 

@@ -248,6 +248,43 @@
       "discover": true,
       "sources": [],
       "notes": "Gainesville, FL. Co-owns The Lynx bookstore there. FL is outside the default region, but her virtual talks match."
+    },
+    {
+      "slug": "boulder-bookstore",
+      "name": "Boulder Bookstore",
+      "aliases": [],
+      "kind": "venue",
+      "region": "default",
+      "discover": false,
+      "sources": [
+        {
+          "url": "https://boulderbookstore.net/events/list/upcoming-events",
+          "type": "html",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "1107 Pearl Street, Boulder (Boulder County, CO). Most events are ticketed through Eventbrite, which counts as public. The /events page is split by month and behind a Cloudflare check. Use the list URL above with the web tools only."
+    },
+    {
+      "slug": "tattered-cover",
+      "name": "Tattered Cover",
+      "aliases": [],
+      "kind": "venue",
+      "region": "default",
+      "discover": false,
+      "sources": [
+        {
+          "url": "https://www.tatteredcover.com/pages/event-calendar-page",
+          "type": "rendered",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "Elfsight calendar covering four stores: Colfax (2526 E Colfax Ave, Denver), Union Station (1701 Wynkoop St, Denver), Aspen Grove (7301 S Santa Fe Dr, Littleton), Stanley Marketplace (2501 Dallas St, Aurora). Set venue to 'Tattered Cover <store>' and look up each store's county. Dates show weekday, month and day without a year: resolve each with python -m tracker.rules date \"Saturday, December 5\"."
     }
-  ]
+  ],
+  "kinds": {
+    "author": "A writer. Every event they appear at.",
+    "musician": "A performer. Every show they play.",
+    "venue": "A bookstore or venue. Every public one-off event it hosts. Use the featured author or performer as `name`, not the venue. Skip recurring series such as story times and standing book clubs. Venue events are listed on the page and counted in the summary, but not announced one by one."
+  }
 }

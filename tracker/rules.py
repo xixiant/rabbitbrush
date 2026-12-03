@@ -72,6 +72,35 @@ def parse_date(value) -> dt.date | None:
         return None
 
 
+MONTHS = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+WEEKDAYS = {d: i for i, d in enumerate(["mon", "tue", "wed", "thu", "fri", "sat", "sun"])}
+
+
+def resolve_year(text: str, today: dt.date) -> dt.date | None:
+    """Pin the year of a listing like "Saturday, December 5" or "MAY 14 FRI".
+
+    The weekday decides it. Only this year and the next two are considered,
+    and the answer must be unique. This is not a guess: if no year (or more
+    than one) fits, it returns None.
+    """
+    words = re.findall(r"[a-z]+|\d+", text.lower())
+    month = next((MONTHS[w[:3]] for w in words if w[:3] in MONTHS and len(w) >= 3), None)
+    weekday = next((WEEKDAYS[w[:3]] for w in words if w[:3] in WEEKDAYS and len(w) >= 3), None)
+    day = next((int(w) for w in words if w.isdigit() and 1 <= int(w) <= 31), None)
+    if None in (month, weekday, day):
+        return None
+    fits = []
+    for year in (today.year, today.year + 1, today.year + 2):
+        try:
+            d = dt.date(year, month, day)
+        except ValueError:
+            continue
+        if d.weekday() == weekday and d >= today - dt.timedelta(days=1):
+            fits.append(d)
+    return fits[0] if len(fits) == 1 else None
+
+
 def event_id(ev: dict) -> str:
     key = f"{ev['slug']}|{ev['start']}|{norm(ev.get('venue'))}"
     return hashlib.sha1(key.encode("utf-8")).hexdigest()
@@ -139,16 +168,47 @@ def check_public(ev: dict) -> str | None:
     return None
 
 
-def evaluate(ev: dict, authors: dict, regions: dict, today: dt.date) -> str | None:
-    """Return None if the event passes, else the reason it was dropped."""
-    author = authors.get(ev.get("slug"))
-    if author is None:
+def evaluate(ev: dict, authors: dict, today: dt.date) -> str | None:
+    """Return the reason to drop an event, or None to keep it.
+
+    Region never drops an event. Every upcoming public event is published,
+    and `annotate` records whether it is near and whether it is announced.
+    """
+    if ev.get("slug") not in authors:
         return f"unknown slug {ev.get('slug')!r}"
-    return (
-        check_date(ev, today)
-        or check_public(ev)
-        or check_region(ev, regions[author["region"]])
-    )
+    return check_date(ev, today) or check_public(ev)
+
+
+def annotate(ev: dict, authors: dict, regions: dict) -> None:
+    """near: in the default region ("close to us"). match: passes the
+    author's own region rule, so it is announced in the summary and alert."""
+    ev["near"] = check_region(ev, regions["default"]) is None
+    ev["match"] = check_region(ev, regions[authors[ev["slug"]]["region"]]) is None
+
+
+def county_missing(ev: dict, regions: dict) -> bool:
+    """True when a missing county is the only thing that could keep an
+    event out of "close to us"."""
+    reason = check_region(ev, regions["default"])
+    return bool(reason) and reason.startswith("county missing")
+
+
+def drop_venue_duplicates(events: list[dict], authors: dict) -> list[dict]:
+    """A tracked person appearing at a tracked venue shows up twice. Keep
+    the person's entry."""
+    people = {}
+    for e in events:
+        if authors[e["slug"]].get("kind") != "venue" and not e.get("virtual"):
+            people.setdefault((e["start"], norm(e.get("city")), norm(e.get("state"))), []).append(e)
+    out = []
+    for e in events:
+        if authors[e["slug"]].get("kind") == "venue":
+            same_day = people.get((e["start"], norm(e.get("city")), norm(e.get("state"))), [])
+            text = norm(f"{e.get('name')} {e.get('title')}")
+            if any(norm(p["name"]) in text for p in same_day):
+                continue
+        out.append(e)
+    return out
 
 
 # ------------------------------------------------------------------ merge
@@ -160,16 +220,16 @@ def merge(candidates: list[dict], config: dict, existing: list[dict],
 
     kept: dict[str, dict] = {}
     for ev in existing:
-        if check_date(ev, today) is None:
+        if ev.get("slug") in authors and check_date(ev, today) is None:
             kept[place_key(ev)] = ev
 
-    added, rejected = [], []
+    rejected = []
     for raw in candidates:
         ev = {k: raw.get(k) for k in EVENT_FIELDS}
         if ev["slug"] in authors and not ev.get("name"):
             ev["name"] = authors[ev["slug"]]["name"]
         ev["virtual"] = bool(ev.get("virtual"))
-        reason = evaluate(ev, authors, regions, today)
+        reason = evaluate(ev, authors, today)
         if reason:
             rejected.append((ev, reason))
             continue
@@ -179,16 +239,18 @@ def merge(candidates: list[dict], config: dict, existing: list[dict],
         if old is None:
             ev["first_seen"] = today.isoformat()
             kept[key] = ev
-            added.append(ev)
-        else:
+        elif SOURCE_RANK.get(ev.get("source"), 9) < SOURCE_RANK.get(old.get("source"), 9):
             # Same event seen again. Keep its id and first_seen, but prefer
             # details from the more authoritative source.
-            if SOURCE_RANK.get(ev.get("source"), 9) < SOURCE_RANK.get(old.get("source"), 9):
-                ev["id"], ev["first_seen"] = old["id"], old["first_seen"]
-                kept[key] = ev
+            ev["id"], ev["first_seen"] = old["id"], old["first_seen"]
+            kept[key] = ev
 
-    events = sorted(kept.values(), key=lambda e: (e["start"], e["name"] or ""))
-    new = [e for e in events if e["id"] not in sent]
+    # Re-annotate everything, so edits to regions apply to stored events too.
+    for ev in kept.values():
+        annotate(ev, authors, regions)
+    events = drop_venue_duplicates(list(kept.values()), authors)
+    events.sort(key=lambda e: (e["start"], e["name"] or ""))
+    new = [e for e in events if e["match"] and e["id"] not in sent]
     return events, new, rejected
 
 
@@ -233,12 +295,28 @@ def cmd_merge(path: str, today: dt.date, dry_run: bool) -> int:
     sent = set(load_json(SENT, {"sent": []})["sent"])
 
     events, new, rejected = merge(candidates, config, existing, sent, today)
+    authors = {a["slug"]: a for a in config["authors"]}
+    people = [e for e in new if authors[e["slug"]].get("kind") != "venue"]
+    venues: dict[str, int] = {}
+    for e in new:
+        if authors[e["slug"]].get("kind") == "venue":
+            venues[authors[e["slug"]]["name"]] = venues.get(authors[e["slug"]]["name"], 0) + 1
 
     print(f"Run date {today.isoformat()}. {len(candidates)} candidates, "
-          f"{len(new)} new, {len(events)} upcoming in total.\n")
-    print("NEW EVENTS" if new else "No new events this week.")
-    for ev in new:
+          f"{len(new)} new, {len(events)} upcoming in total "
+          f"({sum(e['near'] for e in events)} close to us).\n")
+    print("NEW EVENTS" if people else "No new events this week.")
+    for ev in people:
         print("  " + describe(ev))
+    if venues:
+        print("\nNEW AT VENUES")
+        for name, n in sorted(venues.items()):
+            print(f"  {name}: {n} new event{'s' if n != 1 else ''}")
+    missing = [e for e in events if county_missing(e, config["regions"])]
+    if missing:
+        print("\nCounty missing (could be close to us):")
+        for ev in missing:
+            print(f"  {ev['slug']} {ev['start']} {ev.get('venue') or ''}, {ev.get('city') or ''} {ev.get('state') or ''}")
     if rejected:
         print("\nDropped by rules:")
         for ev, reason in rejected:
@@ -262,10 +340,17 @@ def main(argv=None) -> int:
     m.add_argument("candidates")
     m.add_argument("--today", type=dt.date.fromisoformat, default=None)
     m.add_argument("--dry-run", action="store_true")
+    d = sub.add_parser("date", help='resolve a yearless listing, e.g. "Saturday, December 5"')
+    d.add_argument("text", nargs="+")
+    d.add_argument("--today", type=dt.date.fromisoformat, default=None)
     args = p.parse_args(argv)
 
     if args.cmd == "check":
         return cmd_check(load_json(AUTHORS, {}))
+    if args.cmd == "date":
+        found = resolve_year(" ".join(args.text), args.today or today_mountain())
+        print(found.isoformat() if found else "UNRESOLVED")
+        return 0 if found else 1
     return cmd_merge(args.candidates, args.today or today_mountain(), args.dry_run)
 
 

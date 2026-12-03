@@ -17,7 +17,9 @@ Read `authors.json`. For each author:
   - `seated`: `python -m tracker.fetch seated <url>`. Each output line is one event with a full date. `address` is "City, ST" or "City, Region, Country".
   - `rendered`: `python -m tracker.fetch rendered <url>`. The visible list may omit years. Take full dates from the `DATES IN PAGE MARKUP` section at the end of the output, matching each line to its venue.
 - **Discovery.** Only if today is the first Monday of the month, and the author has `"discover": true`: run at most 3 web searches for upcoming events by that author (use `name` and `aliases`). Prefer the author's own pages and venue pages over ticket resellers.
-- Follow the author's `notes`. For example, match "Valerie June" only as the exact phrase.
+- **Venues** (`"kind": "venue"`, e.g. bookstores): list every public one-off event. Set `slug` to the venue's slug and `name` to the featured author or performer. Skip recurring series such as story times and standing book clubs.
+- Follow each entry's `notes`. For example, match "Valerie June" only as the exact phrase.
+- **Dates without a year.** If a listing shows the weekday with the month and day ("Saturday, December 5"), run `python -m tracker.rules date "Saturday, December 5"` and use the date it prints. If it prints `UNRESOLVED`, keep `start` as written.
 
 Write every event you find to `candidates.json` (it is gitignored), as `{"events": [...]}`. Each item uses these fields:
 
@@ -25,7 +27,7 @@ Write every event you find to `candidates.json` (it is gitignored), as `{"events
 |---|---|
 | `slug` | The author's slug from `authors.json` |
 | `title` | Event title as the page gives it |
-| `start`, `end` | `YYYY-MM-DD`. `end` is null for one-day events. If the page gives no year, still include the event with `start` as written. The rules will drop it. Never guess a year. |
+| `start`, `end` | `YYYY-MM-DD`. `end` is null for one-day events. If the page gives no year and the date helper can't resolve it, include the event with `start` as written. The rules will drop it. Never guess a year. |
 | `time_local` | e.g. `"7:00 PM"`, or null |
 | `venue`, `city` | As listed |
 | `county` | US in-person events: the county the venue is in, without the word "County". Look it up if you aren't sure. Do not guess. Use null if you can't determine it. |
@@ -36,7 +38,7 @@ Write every event you find to `candidates.json` (it is gitignored), as `{"events
 | `url` | The most specific page for the event |
 | `source` | `calendar` (the author's own page), `aggregator`, or `search` |
 
-Include events even if you think they are outside the region or in the past. The rules decide that, not you.
+Include events everywhere, and even ones you think are past. The rules decide what is past, what is close to home, and what gets announced.
 
 ## 2. Apply the rules
 
@@ -52,8 +54,9 @@ Overwrite `state/last-run.md` with the run summary. A GitHub Actions workflow po
 
 1. A first line: `Run date YYYY-MM-DD.`, using the date from the rules report. It is in Mountain time, which can differ from the UTC date.
 2. **New events**, copied from the report's NEW EVENTS list. If there are none, write "No new events this week." on its own line.
-3. **Sources that failed**: any URL that didn't load, returned an error, or couldn't be read, one line each. A page that loaded but lists no upcoming events is not a failure. Leave it out.
-4. **Dropped for a missing county**, if any, so the owner can check them.
+3. **New at venues**, copied from the report's NEW AT VENUES counts, if any.
+4. **Sources that failed**: any URL that didn't load, returned an error, or couldn't be read, one line each. A page that loaded but lists no upcoming events is not a failure. Leave it out.
+5. **County missing**, copied from the report, if any, so the owner can check them.
 
 Keep it short. No other commentary. Write this file every run, even when nothing changed, so the owner knows the run happened.
 
@@ -63,7 +66,7 @@ Commit `events.json`, `state/sent.json`, and `state/last-run.md` with the messag
 
 ## 5. Phone alert
 
-If there are new events, or any source failed, or the push failed, send a push notification with a one-line summary, e.g. "2 new events (Agnes Obel, Valerie June). 1 source failed." Send nothing in a quiet week.
+If there are new events from people (not venues), or any source failed, or the push failed, send a push notification with a one-line summary, e.g. "2 new events (Agnes Obel, Valerie June), 6 new at bookstores. 1 source failed." Venue events alone don't trigger an alert. Send nothing in a quiet week.
 
 ## 6. Finish
 

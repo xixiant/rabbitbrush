@@ -22,6 +22,30 @@ data = fetch("events.json", { cache: "no-store" })
 
 ```{ojs}
 //| echo: false
+viewof view = {
+  const todayIso = new Date().toLocaleDateString("en-CA");
+  const upcoming = (data.events ?? []).filter(e => (e.end ?? e.start) >= todayIso);
+  const counts = { all: upcoming.length, near: upcoming.filter(e => e.near !== false).length };
+  const form = html`<div class="view-toggle" role="group" aria-label="Which events to show">
+    <button type="button" data-v="all">Everything everywhere <span class="count">${counts.all}</span></button>
+    <button type="button" data-v="near">Close to us <span class="count">${counts.near}</span></button>
+  </div>`;
+  const set = v => {
+    form.value = v;
+    form.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  };
+  form.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    set(b.dataset.v);
+    history.replaceState(null, "", b.dataset.v === "all" ? "#everywhere" : location.pathname + location.search);
+    form.dispatchEvent(new Event("input", { bubbles: true }));
+  }));
+  set(location.hash === "#everywhere" ? "all" : "near");
+  return form;
+}
+```
+
+```{ojs}
+//| echo: false
 {
   // ISO dates are parsed as local calendar dates, not UTC midnight.
   const asDate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -35,6 +59,7 @@ data = fetch("events.json", { cache: "no-store" })
   // The weekly run prunes past events. This also hides any that passed since.
   const events = (data.events ?? [])
     .filter(e => (e.end ?? e.start) >= todayIso)
+    .filter(e => view === "all" || e.near !== false)
     .sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
 
   const updated = data.updated_at
@@ -42,7 +67,10 @@ data = fetch("events.json", { cache: "no-store" })
     : "";
 
   if (!events.length) {
-    return html`<p class="events-empty">Nothing on the calendar right now.</p>${updated}`;
+    const msg = view === "near"
+      ? "Nothing close to us right now. Try Everything everywhere."
+      : "Nothing on the calendar right now.";
+    return html`<p class="events-empty">${msg}</p>${updated}`;
   }
 
   const when = e => {
@@ -53,9 +81,13 @@ data = fetch("events.json", { cache: "no-store" })
     return `${fmt(s, { month: "short", day: "numeric" })}–${fmt(t, endOpts)}`;
   };
 
+  const countryName = new Intl.DisplayNames(["en"], { type: "region" });
+  const area = e => (e.country && e.country !== "US")
+    ? (() => { try { return countryName.of(e.country); } catch { return e.country; } })()
+    : e.state;
   const where = e => e.virtual
     ? "Online"
-    : [e.venue, e.city, e.state ?? e.country].filter(Boolean).join(", ");
+    : [e.venue, e.city, area(e)].filter(Boolean).join(", ");
 
   const row = e => html`<li class="event">
     <div class="event-date">${when(e)}${e.time_local ? html`<span class="event-time">${e.time_local}</span>` : ""}</div>

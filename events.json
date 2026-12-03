@@ -18,7 +18,9 @@
       "public": null,
       "url": "https://www.jambase.com/show/valerie-june-city-winery-philadelphia-20270313",
       "source": "aggregator",
-      "first_seen": "2026-12-02"
+      "first_seen": "2026-12-02",
+      "near": true,
+      "match": true
     },
     {
       "id": "18c9c22cadaf915fc4ee99fa90317c90dc76cc13",
@@ -37,7 +39,9 @@
       "public": null,
       "url": "https://www.jambase.com/show/valerie-june-city-winery-20270316",
       "source": "aggregator",
-      "first_seen": "2026-12-02"
+      "first_seen": "2026-12-02",
+      "near": true,
+      "match": true
     },
     {
       "id": "97c4bcd8648e3fd0001618c035e9f68d3501bd0a",
@@ -56,7 +60,9 @@
       "public": null,
       "url": "https://www.jambase.com/show/valerie-june-city-winery-20280316",
       "source": "aggregator",
-      "first_seen": "2026-12-02"
+      "first_seen": "2026-12-02",
+      "near": true,
+      "match": true
     }
   ]
 }
