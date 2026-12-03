@@ -10,15 +10,16 @@ You are running the weekly author event check for the `xixiant/rabbitbrush` repo
 
 First, set up the page renderer with the same Python that runs the scripts: `python -m pip install -q -r requirements.txt && python -m playwright install --with-deps chromium`. If `--with-deps` fails, retry without it. If the renderer still won't start, treat `rendered` sources as failed and carry on.
 
-Read `authors.json`. For each author:
+Read `authors.json`. For each entry (people and places):
 
 - **Sources.** Read every URL in `sources` according to its `type`, then list each event it shows:
   - `html` and `aggregator`: your web tools.
   - `tribe`: `python -m tracker.fetch tribe <url>`. Same output shape as `seated`.
+  - `localist`: `python -m tracker.fetch localist <url> > /tmp/<slug>.txt`, then read the whole file. One campus event per line, with its first upcoming date. Lines with `"recurring": true` are series. Skip them.
   - `seated`: `python -m tracker.fetch seated <url>`. Each output line is one event with a full date. `address` is "City, ST" or "City, Region, Country".
   - `rendered`: `python -m tracker.fetch rendered <url> > /tmp/<slug>.txt`, then read the whole file with the Read tool. Never cut it with `head` or `tail`: calendars run long, and the author events are often far down. The visible list may omit years. Take full dates from the `DATES IN PAGE MARKUP` section at the end, or resolve them with the date helper below.
-- **Discovery.** Every run, for each person (not venue) with `"discover": true`: run up to 2 web searches for their upcoming public appearances anywhere. Unofficial listings count as much as official ones: festival lineups, campus and library talks, bookstore events, conventions, live podcast tapings, and virtual talks. Use `name` and `aliases`, e.g. `"Martha Wells" 2027 event` and `"Martha Wells" in conversation tickets`. When a result looks promising but its snippet lacks a full date or place, read the page with WebFetch. Use the most specific page as `url`, and set `source` to `search`. Skip ticket resellers.
-- **Venues** (`"kind": "venue"`, e.g. bookstores): list every public one-off event. Set `slug` to the venue's slug, `name` to the featured author or performer, and `title` to the book or event title. Example: `"name": "Carl S. Hofmann", "title": "Finding Our Way Home", "venue": "Boulder Bookstore"`. Both are required. The merge drops a venue event with no title. Bookstore listings usually show the title in the heading, description or link text. Use the main title without its subtitle ("The Power in Your Hands", not "The Power in Your Hands: Liberate Yourself from Attachment to Technology"). Skip recurring series such as story times and standing book clubs.
+- **Discovery.** Every run, for each person (not venue) with `"discover": true`: run up to 2 web searches for their upcoming public appearances anywhere. Unofficial listings count as much as official ones: festival lineups, campus and library talks, bookstore events, conventions, live podcast tapings, and virtual talks. Use `name` and `aliases`, e.g. `"Martha Wells" 2027 event` and `"Martha Wells" in conversation tickets`. When a result looks promising but its snippet lacks a full date or place, read the page with WebFetch. Use the most specific page as `url`, and set `source` to `search`. Skip ticket resellers. Venues with `"discover": true` get 1 search each, as their notes describe.
+- **Venues** (`"kind": "venue"`: bookstores, reading series, campus calendars): list every public one-off event, within any limits the entry's notes set. Set `slug` to the venue's slug, `name` to the featured author or performer, and `title` to the book or event title. Example: `"name": "Carl S. Hofmann", "title": "Finding Our Way Home", "venue": "Boulder Bookstore"`. Both are required. The merge drops a venue event with no title. Bookstore listings usually show the title in the heading, description or link text. Use the main title without its subtitle ("The Power in Your Hands", not "The Power in Your Hands: Liberate Yourself from Attachment to Technology"). Skip recurring series such as story times, book clubs and open mics.
 - Follow each entry's `notes`. For example, match "Valerie June" only as the exact phrase.
 - **Dates without a year.** If a listing shows the weekday with the month and day ("Saturday, December 5"), run `python -m tracker.rules date "Saturday, December 5"` and use the date it prints. If it prints `UNRESOLVED`, keep `start` as written.
 
@@ -41,6 +42,13 @@ Write every event you find to `candidates.json` (it is gitignored), as `{"events
 
 Include events everywhere, and even ones you think are past. The rules decide what is past, what is close to home, and what gets announced.
 
+**Annual events, first run of the month only.** If today's Mountain date (`TZ=America/Denver date +%F`) is the 1st through the 7th, open each `url` in `annual.json` with your web tools:
+
+- If the official page states dates for the next edition, set `next_label` to the dates exactly as the page words them, and `next_start` and `next_end` to ISO dates (`next_end` null if the page gives only a start or "the week of"). Never take dates from news or third-party listings.
+- If the event in `next_*` has ended and no new dates are posted, set all three to null.
+- Set `checked` to today's Mountain date, whether or not anything changed.
+- Then run `python -m tracker.rules check` and fix any problem it reports.
+
 ## 2. Apply the rules
 
 ```
@@ -58,12 +66,13 @@ Overwrite `state/last-run.md` with the run summary. A GitHub Actions workflow po
 3. **New at venues**, copied from the report's NEW AT VENUES counts, if any.
 4. **Sources that failed**: any URL that didn't load, returned an error, or couldn't be read, one line each. A page that loaded but lists no upcoming events is not a failure. Leave it out.
 5. **County missing**, copied from the report, if any, so the owner can check them.
+6. **Annual dates**, only on runs that checked them: one line per event whose dates changed, e.g. "Lit Fest: June 11–18, 2027".
 
 Keep it short. No other commentary. Write this file every run, even when nothing changed, so the owner knows the run happened.
 
 ## 4. Commit and push
 
-Commit `events.json`, `state/sent.json`, and `state/last-run.md` with the message `Weekly events update YYYY-MM-DD` (the same Mountain date), and push directly to `main` (not a `claude/` branch). Do not commit `candidates.json` or change any other file. If the push fails, say so at the top of your final message.
+Commit `events.json`, `state/sent.json`, `state/last-run.md`, and `annual.json` if you changed it, with the message `Weekly events update YYYY-MM-DD` (the same Mountain date), and push directly to `main` (not a `claude/` branch). Do not commit `candidates.json` or change any other file. If the push fails, say so at the top of your final message.
 
 ## 5. Phone alert
 

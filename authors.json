@@ -96,7 +96,8 @@
     "rendered": "Page whose tour list is built by JavaScript. Read with: python -m tracker.fetch rendered <url> (headless Chromium).",
     "tribe": "WordPress 'The Events Calendar' REST feed. Read with: python -m tracker.fetch tribe <url>",
     "aggregator": "Third-party listing page (JamBase). Read with the web tools.",
-    "search": "No known page. Monthly discovery via web search only."
+    "search": "No readable page. Found by the weekly web search only.",
+    "localist": "Localist campus calendar API. Read with: python -m tracker.fetch localist <url>"
   },
   "source_status": {
     "confirmed": "Read during setup and it lists events.",
@@ -428,19 +429,83 @@
       "discover": false,
       "sources": [
         {
-          "url": "https://www.tatteredcover.com/pages/event-calendar-page",
-          "type": "rendered",
+          "url": "https://www.eventbrite.com/o/tattered-cover-book-store-89996606063",
+          "type": "html",
           "status": "confirmed"
         }
       ],
-      "notes": "Elfsight calendar covering four stores: Colfax (2526 E Colfax Ave, Denver), Union Station (1701 Wynkoop St, Denver), Aspen Grove (7301 S Santa Fe Dr, Littleton), Stanley Marketplace (2501 Dallas St, Aurora). Set venue to 'Tattered Cover <store>' and look up each store's county. Dates show weekday, month and day without a year: resolve each with python -m tracker.rules date \"Saturday, December 5\".",
+      "notes": "As of December 2026 Tattered Cover lists its events on this Eventbrite organizer page. The calendar page on its own site is no longer updated. Listings read 'Adrienne Young with Steph Hockersmith Live at Tattered Cover Colfax', with no book title and no year. For each author event, open its event page (eventbrite.com/e/...) and take the book title from the description. Set `name` to the featured author, put any conversation partner in `title` (e.g. 'Chosen Son, with Steph Hockersmith'), and resolve the date with python -m tracker.rules date \"Thursday, December 10\". Stores: Colfax (2526 E Colfax Ave, Denver), Union Station (1701 Wynkoop St, Denver), Aspen Grove (7301 S Santa Fe Dr, Littleton, Arapahoe County), Stanley Marketplace (2501 Dallas St, Aurora, Adams County). Set venue to 'Tattered Cover <store>'. Skip Writers' Club and story times.",
       "homepage": "https://www.tatteredcover.com/"
+    },
+    {
+      "slug": "colorado-college",
+      "name": "Colorado College Visiting Writers",
+      "aliases": [],
+      "kind": "venue",
+      "region": "default",
+      "discover": false,
+      "sources": [
+        {
+          "url": "https://www.coloradocollege.edu/academics/dept/english/visiting-writer-series/vwindex.html",
+          "type": "html",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "Colorado College English department reading series, Colorado Springs (El Paso County). Free and open to the public. About one reading a month during the academic year, plus the MacLean Symposium in April. Dates include the year. Set venue to the room named plus ', Colorado College'. Use 'Reading' as title when no book is named.",
+      "homepage": "https://www.coloradocollege.edu/academics/dept/english/visiting-writer-series/vwindex.html"
+    },
+    {
+      "slug": "cu-boulder",
+      "name": "CU Boulder talks",
+      "aliases": [],
+      "kind": "venue",
+      "region": "default",
+      "discover": false,
+      "sources": [
+        {
+          "url": "https://calendar.colorado.edu/api/2/events?days=180&pp=100&type=109336",
+          "type": "localist",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "CU Boulder's campus calendar, filtered to Lecture/Presentation (about 45 events per 6 months). Keep only talks a curious member of the public would go to: book talks, readings, visiting writers, journalists and scholars, conversations, the Center of the American West, Benson Center and Center for Humanities and the Arts lectures, and film screenings with the filmmaker or writer present. Skip anything with recurring: true, planetarium shows, seminars, colloquia, workshops, trainings, info sessions, student-success and faculty-development talks, alumni receptions and anything outside Colorado. `name` is the speaker, `title` the talk or book. When venue is blank, use 'CU Boulder' and Boulder County.",
+      "homepage": "https://calendar.colorado.edu/"
+    },
+    {
+      "slug": "old-firehouse-books",
+      "name": "Old Firehouse Books",
+      "aliases": [],
+      "kind": "venue",
+      "region": "default",
+      "discover": false,
+      "sources": [
+        {
+          "url": "https://www.oldfirehousebooks.com/events",
+          "type": "html",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "232 Walnut St, Fort Collins (Larimer County). Read with the web tools. The site refuses plain scripted requests, so don't use curl. Dates include the year. Skip book clubs. Quiet in December 2026, but historically hosts regular author evenings.",
+      "homepage": "https://www.oldfirehousebooks.com/"
+    },
+    {
+      "slug": "innisfree",
+      "name": "Innisfree Poetry Bookstore",
+      "aliases": [
+        "Innisfree Poetry Bookstore & Cafe",
+        "Innisfree"
+      ],
+      "kind": "venue",
+      "region": "default",
+      "discover": true,
+      "sources": [],
+      "notes": "Poetry-only bookstore at 1203 13th St, Boulder (Boulder County). As of December 2026 its website (innisfreepoetry.com) redirects to itself endlessly, so there is no readable calendar. Each run: try the homepage once with the web tools in case it's been fixed, then run one search such as \"Innisfree\" Boulder poetry reading 2027. Skip the weekly open reading. Still open? Unconfirmed: no 2026 listings were found in December 2026."
     }
   ],
   "kinds": {
     "author": "A writer. Every event they appear at.",
     "musician": "A performer. Every show they play.",
-    "venue": "A bookstore or venue. Every public one-off event it hosts. Use the featured author or performer as `name`, not the venue. Skip recurring series such as story times and standing book clubs. Venue events are listed on the page and counted in the summary, but not announced one by one.",
+    "venue": "A bookstore, reading series or campus calendar. Every public one-off event it hosts, within any limits its notes give. Use the featured author or speaker as `name` and the book or talk as `title`, never the venue. Skip recurring series such as story times, book clubs and open mics. Venue events are listed on the page and counted in the summary, but not announced one by one.",
     "comedian": "A stand-up comedian. Every show and public talk.",
     "speaker": "Mostly campus and conference talks. Every public appearance."
   }

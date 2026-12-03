@@ -192,6 +192,11 @@ class MergeTests(unittest.TestCase):
     def test_config_is_valid(self):
         self.assertEqual(rules.cmd_check(CONFIG), 0)
 
+    def test_annual_bad_date_is_a_problem(self):
+        bad = {"events": [{"slug": "x", "name": "X", "city": "Boulder", "usually": "April",
+                           "url": "https://example.org", "next_start": "April 4"}]}
+        self.assertEqual(rules.cmd_check(CONFIG, bad), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

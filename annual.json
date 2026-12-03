@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "about": "Annual festivals and conferences. The weekly run checks each url on the first Monday of the month and updates next_* from the official page. next_label is the dates as the page states them. next_start and next_end are ISO dates for sorting, with next_end null when the page gives only a start or a week.",
+  "events": [
+    {
+      "slug": "conference-on-world-affairs",
+      "name": "Conference on World Affairs",
+      "host": "CU Boulder",
+      "city": "Boulder",
+      "state": "CO",
+      "usually": "A week in April",
+      "next_label": "Week of April 4, 2027",
+      "next_start": "2027-04-04",
+      "next_end": null,
+      "url": "https://www.colorado.edu/cwa",
+      "about": "Free. Several days of panels and talks across campus.",
+      "checked": "2026-12-03"
+    },
+    {
+      "slug": "lighthouse-lit-fest",
+      "name": "Lit Fest",
+      "host": "Lighthouse Writers Workshop",
+      "city": "Denver",
+      "state": "CO",
+      "usually": "Eight days in June",
+      "next_label": "June 11–18, 2027",
+      "next_start": "2027-06-11",
+      "next_end": "2027-06-18",
+      "url": "https://lighthousewriters.org/litfest",
+      "about": "Mostly workshops for writers. The evening visiting-author readings are the part for readers.",
+      "checked": "2026-12-03"
+    },
+    {
+      "slug": "jlf-colorado",
+      "name": "JLF Colorado",
+      "host": "Jaipur Literature Festival, at Boulder Public Library",
+      "city": "Boulder",
+      "state": "CO",
+      "usually": "Two days in September",
+      "next_label": null,
+      "next_start": null,
+      "next_end": null,
+      "url": "https://jlflitfest.org/jlf-colorado/",
+      "about": "The Colorado edition of India's Jaipur Literature Festival. Free, with registration. 2026 was September 22–23.",
+      "checked": "2026-12-03"
+    }
+  ]
+}

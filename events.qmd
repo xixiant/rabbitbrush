@@ -22,24 +22,63 @@ data = fetch("events.json", { cache: "no-store" })
 
 ```{ojs}
 //| echo: false
-viewof view = {
+roster = fetch("authors.json", { cache: "no-store" })
+  .then(r => (r.ok ? r.json() : { authors: [] }))
+  .catch(() => ({ authors: [] }))
+```
+
+```{ojs}
+//| echo: false
+// Tag each event as people (someone we follow) or places (a tracked venue).
+upcoming = {
+  const kinds = new Map((roster.authors ?? []).map(a => [a.slug, a.kind]));
   const todayIso = new Date().toLocaleDateString("en-CA");
-  const upcoming = (data.events ?? []).filter(e => (e.end ?? e.start) >= todayIso);
-  const counts = { all: upcoming.length, near: upcoming.filter(e => e.near !== false).length };
-  const form = html`<div class="view-toggle" role="group" aria-label="Which events to show">
-    <button type="button" data-v="all">Everything everywhere <span class="count">${counts.all}</span></button>
-    <button type="button" data-v="near">Close to us <span class="count">${counts.near}</span></button>
+  return (data.events ?? [])
+    .filter(e => (e.end ?? e.start) >= todayIso)
+    .map(e => ({ ...e, who: kinds.get(e.slug) === "venue" ? "places" : "people" }));
+}
+```
+
+```{ojs}
+//| echo: false
+// Two toggles in one control, so each count reflects the other's setting.
+// State lives in the URL hash, e.g. #everywhere+places.
+viewof filters = {
+  const groups = {
+    who: [["people", "People"], ["places", "Places"], ["both", "Both"]],
+    where: [["near", "Close to us"], ["all", "Everything everywhere"]],
+  };
+  const defaults = { who: "people", where: "near" };
+  const tokens = location.hash.slice(1).split("+");
+  const state = {
+    who: ["places", "both"].find(t => tokens.includes(t)) ?? defaults.who,
+    where: tokens.includes("everywhere") ? "all" : defaults.where,
+  };
+  const passes = (e, s) => (s.who === "both" || e.who === s.who) && (s.where === "all" || e.near !== false);
+  const count = s => upcoming.filter(e => passes(e, s)).length;
+
+  const bar = (key, label) => html`<div class="view-toggle" role="group" aria-label=${label}>
+    ${groups[key].map(([v, text]) => html`<button type="button" data-key=${key} data-v=${v}>${text} <span class="count"></span></button>`)}
   </div>`;
-  const set = v => {
-    form.value = v;
-    form.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  const form = html`<div class="view-toggles">${bar("who", "Whose events")}${bar("where", "Where")}</div>`;
+
+  const render = () => {
+    form.querySelectorAll("button").forEach(b => {
+      const { key, v } = b.dataset;
+      b.setAttribute("aria-pressed", String(state[key] === v));
+      b.querySelector(".count").textContent = count({ ...state, [key]: v });
+    });
+    form.value = { ...state };
   };
   form.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-    set(b.dataset.v);
-    history.replaceState(null, "", b.dataset.v === "all" ? "#everywhere" : location.pathname + location.search);
+    state[b.dataset.key] = b.dataset.v;
+    render();
+    const hash = [state.where === "all" ? "everywhere" : null, state.who !== "people" ? state.who : null]
+      .filter(Boolean).join("+");
+    history.replaceState(null, "", hash ? "#" + hash : location.pathname + location.search);
     form.dispatchEvent(new Event("input", { bubbles: true }));
   }));
-  set(location.hash === "#everywhere" ? "all" : "near");
+  render();
   return form;
 }
 ```
@@ -50,16 +89,15 @@ viewof view = {
   // ISO dates are parsed as local calendar dates, not UTC midnight.
   const asDate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const fmt = (d, opts) => d.toLocaleDateString("en-US", opts);
-  const todayIso = new Date().toLocaleDateString("en-CA");
 
   if (data.failed) {
     return html`<p class="events-empty">The event list didn't load. Try again in a bit.</p>`;
   }
 
-  // The weekly run prunes past events. This also hides any that passed since.
-  const events = (data.events ?? [])
-    .filter(e => (e.end ?? e.start) >= todayIso)
-    .filter(e => view === "all" || e.near !== false)
+  // The weekly run prunes past events. `upcoming` also hides any that passed since.
+  const events = upcoming
+    .filter(e => filters.who === "both" || e.who === filters.who)
+    .filter(e => filters.where === "all" || e.near !== false)
     .sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
 
   const updated = data.updated_at
@@ -67,7 +105,7 @@ viewof view = {
     : "";
 
   if (!events.length) {
-    const msg = view === "near"
+    const msg = filters.where === "near"
       ? "Nothing close to us right now. Try Everything everywhere."
       : "Nothing on the calendar right now.";
     return html`<p class="events-empty">${msg}</p>${updated}`;
@@ -111,9 +149,35 @@ viewof view = {
 
 ```{ojs}
 //| echo: false
-roster = fetch("authors.json", { cache: "no-store" })
-  .then(r => (r.ok ? r.json() : { authors: [] }))
-  .catch(() => ({ authors: [] }))
+annual = fetch("annual.json", { cache: "no-store" })
+  .then(r => (r.ok ? r.json() : { events: [] }))
+  .catch(() => ({ events: [] }))
+```
+
+```{ojs}
+//| echo: false
+{
+  const todayIso = new Date().toLocaleDateString("en-CA");
+  const list = (annual.events ?? []).map(e => {
+    const over = e.next_start && (e.next_end ?? e.next_start) < todayIso;
+    return { ...e, label: !over && e.next_label ? e.next_label : null };
+  });
+  if (!list.length) return html``;
+  // Dated editions first, soonest first. Then the rest in file order.
+  list.sort((a, b) => (a.label ? 0 : 1) - (b.label ? 0 : 1) ||
+    (a.label ? a.next_start.localeCompare(b.next_start) : 0));
+  return html`<section class="annual">
+    <h2>Every year</h2>
+    <ul class="annual-list">${list.map(e => html`<li>
+      <div class="annual-when">${e.label ?? html`<span class="annual-usual">Usually ${e.usually[0].toLowerCase() + e.usually.slice(1)}</span>`}</div>
+      <div>
+        <div class="annual-name"><a href=${e.url} target="_blank" rel="noopener">${e.name}</a></div>
+        <div class="annual-where">${[e.host, e.city].filter(Boolean).join(", ")}</div>
+        <div class="annual-about">${e.about}</div>
+      </div>
+    </li>`)}</ul>
+  </section>`;
+}
 ```
 
 ```{ojs}
@@ -125,7 +189,7 @@ roster = fetch("authors.json", { cache: "no-store" })
     ["Writers", ["author"]],
     ["Musicians", ["musician"]],
     ["Comedy and talks", ["comedian", "speaker"]],
-    ["Bookstores", ["venue"]],
+    ["Places", ["venue"]],
   ];
   const byName = (a, b) => a.name.split(" ").at(-1).localeCompare(b.name.split(" ").at(-1));
   const item = a => {
@@ -134,7 +198,8 @@ roster = fetch("authors.json", { cache: "no-store" })
     return html`<li>${label}${n ? html`<span class="roster-count">${n}</span>` : ""}</li>`;
   };
   const sections = groups
-    .map(([title, kinds]) => [title, (roster.authors ?? []).filter(a => kinds.includes(a.kind)).sort(byName)])
+    .map(([title, kinds]) => [title, (roster.authors ?? []).filter(a => kinds.includes(a.kind))
+      .sort(title === "Places" ? (a, b) => a.name.localeCompare(b.name) : byName)])
     .filter(([, list]) => list.length);
   if (!sections.length) return html``;
   return html`<section class="roster">

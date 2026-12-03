@@ -27,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 AUTHORS = ROOT / "authors.json"
 EVENTS = ROOT / "events.json"
+ANNUAL = ROOT / "annual.json"
 SENT = ROOT / "state" / "sent.json"
 
 SOURCE_RANK = {"calendar": 0, "aggregator": 1, "search": 2}
@@ -273,7 +274,7 @@ def describe(ev: dict) -> str:
 
 # -------------------------------------------------------------------- CLI
 
-def cmd_check(config: dict) -> int:
+def cmd_check(config: dict, annual: dict | None = None) -> int:
     problems = []
     regions = config.get("regions", {})
     for name, region in regions.items():
@@ -289,9 +290,23 @@ def cmd_check(config: dict) -> int:
         slugs.add(a["slug"])
         if a.get("region") not in regions:
             problems.append(f"{a['slug']}: unknown region {a.get('region')!r}")
+        for src in a.get("sources", []):
+            if src.get("type") not in config.get("source_types", {}):
+                problems.append(f"{a['slug']}: unknown source type {src.get('type')!r}")
+    annual = load_json(ANNUAL, {"events": []}) if annual is None else annual
+    for e in annual.get("events", []):
+        for field in ("slug", "name", "city", "usually", "url"):
+            if not e.get(field):
+                problems.append(f"annual {e.get('slug')}: missing {field}")
+        for field in ("next_start", "next_end"):
+            if e.get(field) is not None and not ISO_DATE.match(e[field]):
+                problems.append(f"annual {e.get('slug')}: {field} is not YYYY-MM-DD")
+        if e.get("next_end") and not e.get("next_start"):
+            problems.append(f"annual {e.get('slug')}: next_end without next_start")
     for p in problems:
         print("PROBLEM:", p)
-    print(f"{len(slugs)} authors, {len(regions)} regions, {len(problems)} problems")
+    print(f"{len(slugs)} authors, {len(regions)} regions, "
+          f"{len(annual.get('events', []))} annual events, {len(problems)} problems")
     return 1 if problems else 0
 
 
