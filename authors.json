@@ -161,11 +161,6 @@
       "discover": true,
       "sources": [
         {
-          "url": "https://valeriejune.com/tour",
-          "type": "html",
-          "status": "unverified"
-        },
-        {
           "url": "https://www.jambase.com/band/valerie-june/tour-dates",
           "type": "aggregator",
           "status": "unverified"

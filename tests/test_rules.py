@@ -148,6 +148,23 @@ class MergeTests(unittest.TestCase):
         self.assertTrue(events[0]["near"])
         self.assertEqual(len(new), 1)
 
+    def test_venue_event_without_author_is_rejected(self):
+        events, _, rejected = run(ev(slug="boulder-bookstore", title="Carl S. Hofmann",
+                                     city="Boulder", county="Boulder"))
+        self.assertEqual(events, [])
+        self.assertIn("featured author", rejected[0][1])
+
+    def test_repeat_sighting_refreshes_details(self):
+        first, _, _ = run(ev(title=None))
+        events, _, _ = run(ev(title="An Evening with Camille T. Dungy"), existing=first)
+        self.assertEqual(events[0]["title"], "An Evening with Camille T. Dungy")
+        self.assertEqual(events[0]["id"], first[0]["id"])
+
+    def test_less_authoritative_source_does_not_overwrite(self):
+        first, _, _ = run(ev(title="From her calendar", source="calendar"))
+        events, _, _ = run(ev(title="From a search", source="search"), existing=first)
+        self.assertEqual(events[0]["title"], "From her calendar")
+
     def test_already_sent_is_not_new(self):
         first, _, _ = run(ev())
         events, new, _ = run(ev(), existing=first, sent={first[0]["id"]})

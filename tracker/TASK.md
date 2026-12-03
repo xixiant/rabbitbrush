@@ -8,16 +8,16 @@ You are running the weekly author event check for the `xixiant/rabbitbrush` repo
 
 ## 1. Collect candidates
 
-First, set up the page renderer: `pip install -q -r requirements.txt && python -m playwright install --with-deps chromium`. If `--with-deps` fails, retry without it. If the renderer still won't start, treat `rendered` sources as failed and carry on.
+First, set up the page renderer with the same Python that runs the scripts: `python -m pip install -q -r requirements.txt && python -m playwright install --with-deps chromium`. If `--with-deps` fails, retry without it. If the renderer still won't start, treat `rendered` sources as failed and carry on.
 
 Read `authors.json`. For each author:
 
 - **Sources.** Read every URL in `sources` according to its `type`, then list each event it shows:
   - `html` and `aggregator`: your web tools.
   - `seated`: `python -m tracker.fetch seated <url>`. Each output line is one event with a full date. `address` is "City, ST" or "City, Region, Country".
-  - `rendered`: `python -m tracker.fetch rendered <url>`. The visible list may omit years. Take full dates from the `DATES IN PAGE MARKUP` section at the end of the output, matching each line to its venue.
+  - `rendered`: `python -m tracker.fetch rendered <url> > /tmp/<slug>.txt`, then read the whole file with the Read tool. Never cut it with `head` or `tail`: calendars run long, and the author events are often far down. The visible list may omit years. Take full dates from the `DATES IN PAGE MARKUP` section at the end, or resolve them with the date helper below.
 - **Discovery.** Only if today is the first Monday of the month, and the author has `"discover": true`: run at most 3 web searches for upcoming events by that author (use `name` and `aliases`). Prefer the author's own pages and venue pages over ticket resellers.
-- **Venues** (`"kind": "venue"`, e.g. bookstores): list every public one-off event. Set `slug` to the venue's slug and `name` to the featured author or performer. Skip recurring series such as story times and standing book clubs.
+- **Venues** (`"kind": "venue"`, e.g. bookstores): list every public one-off event. Set `slug` to the venue's slug, `name` to the featured author or performer, and `title` to the book or event title. Example: `"name": "Carl S. Hofmann", "title": "Finding Our Way Home", "venue": "Boulder Bookstore"`. Skip recurring series such as story times and standing book clubs.
 - Follow each entry's `notes`. For example, match "Valerie June" only as the exact phrase.
 - **Dates without a year.** If a listing shows the weekday with the month and day ("Saturday, December 5"), run `python -m tracker.rules date "Saturday, December 5"` and use the date it prints. If it prints `UNRESOLVED`, keep `start` as written.
 

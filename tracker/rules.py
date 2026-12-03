@@ -226,8 +226,13 @@ def merge(candidates: list[dict], config: dict, existing: list[dict],
     rejected = []
     for raw in candidates:
         ev = {k: raw.get(k) for k in EVENT_FIELDS}
-        if ev["slug"] in authors and not ev.get("name"):
-            ev["name"] = authors[ev["slug"]]["name"]
+        entry = authors.get(ev["slug"], {})
+        if entry.get("kind") == "venue":
+            if not ev.get("name") or norm(ev["name"]) == norm(entry["name"]):
+                rejected.append((ev, "venue event needs the featured author as name"))
+                continue
+        elif entry and not ev.get("name"):
+            ev["name"] = entry["name"]
         ev["virtual"] = bool(ev.get("virtual"))
         reason = evaluate(ev, authors, today)
         if reason:
@@ -239,9 +244,9 @@ def merge(candidates: list[dict], config: dict, existing: list[dict],
         if old is None:
             ev["first_seen"] = today.isoformat()
             kept[key] = ev
-        elif SOURCE_RANK.get(ev.get("source"), 9) < SOURCE_RANK.get(old.get("source"), 9):
-            # Same event seen again. Keep its id and first_seen, but prefer
-            # details from the more authoritative source.
+        elif SOURCE_RANK.get(ev.get("source"), 9) <= SOURCE_RANK.get(old.get("source"), 9):
+            # Same event seen again. Keep its id and first_seen, and take the
+            # fresh details unless they come from a less authoritative source.
             ev["id"], ev["first_seen"] = old["id"], old["first_seen"]
             kept[key] = ev
 
