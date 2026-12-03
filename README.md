@@ -40,6 +40,8 @@ events page (Quarto, OJS cell) ◄── fetches /events.json at view time
 | `authors.json` | you | Who to track, region rules, known event pages |
 | `tracker/rules.py` | Claude (v1), you (extend) | Date, region, public, and dedupe checks. Merges into `events.json` |
 | `tracker/TASK.md` | you and Claude | The scheduled task's prompt |
+| `tracker/fetch.py` | Claude | Reads `seated` feeds and JavaScript-built (`rendered`) pages the web tools can't see |
+| `requirements.txt` | Claude | `playwright`, for `rendered` sources |
 | `tests/test_rules.py` | Claude | `python -m unittest discover tests` |
 | `events.json` | scheduled task | Published list of matching upcoming events |
 | `state/sent.json` | scheduled task | IDs of events already announced |
@@ -54,6 +56,8 @@ events page (Quarto, OJS cell) ◄── fetches /events.json at view time
 
 ```
 python -m tracker.rules check                       # validate authors.json
+python -m tracker.fetch seated <url>                # print a Seated tour feed as events
+python -m tracker.fetch rendered <url>              # render a JS page, print text plus markup dates
 python -m tracker.rules merge candidates.json       # apply rules, update events.json and state/sent.json
 python -m tracker.rules merge candidates.json --dry-run --today 2027-01-04
 python -m unittest discover tests

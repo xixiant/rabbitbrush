@@ -8,9 +8,14 @@ You are running the weekly author event check for the `xixiant/rabbitbrush` repo
 
 ## 1. Collect candidates
 
+First, set up the page renderer: `pip install -q -r requirements.txt && python -m playwright install --with-deps chromium`. If `--with-deps` fails, retry without it. If the renderer still won't start, treat `rendered` sources as failed and carry on.
+
 Read `authors.json`. For each author:
 
-- **Sources.** Fetch every URL in `sources` with your web tools. Read the page and list each event it shows.
+- **Sources.** Read every URL in `sources` according to its `type`, then list each event it shows:
+  - `html` and `aggregator`: your web tools.
+  - `seated`: `python -m tracker.fetch seated <url>`. Each output line is one event with a full date. `address` is "City, ST" or "City, Region, Country".
+  - `rendered`: `python -m tracker.fetch rendered <url>`. The visible list may omit years. Take full dates from the `DATES IN PAGE MARKUP` section at the end of the output, matching each line to its venue.
 - **Discovery.** Only if today is the first Monday of the month, and the author has `"discover": true`: run at most 3 web searches for upcoming events by that author (use `name` and `aliases`). Prefer the author's own pages and venue pages over ticket resellers.
 - Follow the author's `notes`. For example, match "Valerie June" only as the exact phrase.
 
@@ -47,7 +52,7 @@ Overwrite `state/last-run.md` with the run summary. A GitHub Actions workflow po
 
 1. A first line: `Run date YYYY-MM-DD.`, using the date from the rules report. It is in Mountain time, which can differ from the UTC date.
 2. **New events**, copied from the report's NEW EVENTS list. If there are none, write "No new events this week." on its own line.
-3. **Sources that failed**: any URL that didn't load or showed no event list, one line each.
+3. **Sources that failed**: any URL that didn't load, returned an error, or couldn't be read, one line each. A page that loaded but lists no upcoming events is not a failure. Leave it out.
 4. **Dropped for a missing county**, if any, so the owner can check them.
 
 Keep it short. No other commentary. Write this file every run, even when nothing changed, so the owner knows the run happened.
@@ -56,6 +61,10 @@ Keep it short. No other commentary. Write this file every run, even when nothing
 
 Commit `events.json`, `state/sent.json`, and `state/last-run.md` with the message `Weekly events update YYYY-MM-DD` (the same Mountain date), and push directly to `main` (not a `claude/` branch). Do not commit `candidates.json` or change any other file. If the push fails, say so at the top of your final message.
 
-## 5. Finish
+## 5. Phone alert
+
+If there are new events, or any source failed, or the push failed, send a push notification with a one-line summary, e.g. "2 new events (Agnes Obel, Valerie June). 1 source failed." Send nothing in a quiet week.
+
+## 6. Finish
 
 End with the same text you wrote to `state/last-run.md`.

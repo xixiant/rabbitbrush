@@ -9,29 +9,72 @@
         {
           "label": "Colorado: Front Range and high country",
           "state": "CO",
-          "counties": ["Larimer", "Weld", "Boulder", "Broomfield", "Adams", "Denver", "Arapahoe", "Jefferson", "Douglas", "El Paso", "Summit", "Clear Creek", "Lake", "Park", "Chaffee", "Routt", "Gunnison"]
+          "counties": [
+            "Larimer",
+            "Weld",
+            "Boulder",
+            "Broomfield",
+            "Adams",
+            "Denver",
+            "Arapahoe",
+            "Jefferson",
+            "Douglas",
+            "El Paso",
+            "Summit",
+            "Clear Creek",
+            "Lake",
+            "Park",
+            "Chaffee",
+            "Routt",
+            "Gunnison"
+          ]
         },
         {
           "label": "Taos",
           "state": "NM",
-          "counties": ["Taos"]
+          "counties": [
+            "Taos"
+          ]
         },
         {
           "label": "Research Triangle: Capital Area MPO (CAMPO) and Triangle West TPO (formerly DCHC MPO)",
           "state": "NC",
-          "counties": ["Wake", "Durham", "Orange", "Chatham", "Franklin", "Granville", "Harnett", "Johnston"],
+          "counties": [
+            "Wake",
+            "Durham",
+            "Orange",
+            "Chatham",
+            "Franklin",
+            "Granville",
+            "Harnett",
+            "Johnston"
+          ],
           "source": "campo-nc.us/about-us/mpo-101 and twtpo.org/who-we-are. Wake and Durham are whole. The rest are partly inside an MPO boundary but are matched whole here."
         },
         {
           "label": "Philadelphia: Delaware Valley Regional Planning Commission (DVRPC), Pennsylvania counties",
           "state": "PA",
-          "counties": ["Bucks", "Chester", "Delaware", "Montgomery", "Philadelphia"],
+          "counties": [
+            "Bucks",
+            "Chester",
+            "Delaware",
+            "Montgomery",
+            "Philadelphia"
+          ],
           "source": "dvrpc.org/about"
         },
         {
           "label": "Southern California: Southern California Association of Governments (SCAG) plus San Diego",
           "state": "CA",
-          "counties": ["Imperial", "Los Angeles", "Orange", "Riverside", "San Bernardino", "Ventura", "San Diego"],
+          "counties": [
+            "Imperial",
+            "Los Angeles",
+            "Orange",
+            "Riverside",
+            "San Bernardino",
+            "Ventura",
+            "San Diego"
+          ],
           "source": "SCAG regional guide (six counties). San Diego is a separate MPO (SANDAG)."
         },
         {
@@ -48,9 +91,11 @@
     }
   },
   "source_types": {
-    "html": "Fetch, strip to main content, hash. If changed, extract events from the diff (LLM).",
+    "html": "Read with the web tools. If changed, extract events (LLM).",
+    "seated": "Seated tour feed, the JSON the artist's own Seated widget loads. Read with: python -m tracker.fetch seated <url>",
+    "rendered": "Page whose tour list is built by JavaScript. Read with: python -m tracker.fetch rendered <url> (headless Chromium).",
     "tribe": "WordPress 'The Events Calendar' REST endpoint. Returns JSON. No LLM needed.",
-    "aggregator": "Third-party listing page (Bandsintown, JamBase). Try JSON-LD first, LLM only as fallback.",
+    "aggregator": "Third-party listing page (JamBase). Read with the web tools.",
     "search": "No known page. Monthly discovery via web search only."
   },
   "source_status": {
@@ -62,12 +107,18 @@
     {
       "slug": "camille-dungy",
       "name": "Camille T. Dungy",
-      "aliases": ["Camille Dungy"],
+      "aliases": [
+        "Camille Dungy"
+      ],
       "kind": "author",
       "region": "default",
       "discover": true,
       "sources": [
-        {"url": "https://camilledungy.com/calendar/", "type": "html", "status": "confirmed"}
+        {
+          "url": "https://camilledungy.com/calendar/",
+          "type": "html",
+          "status": "confirmed"
+        }
       ],
       "notes": "Fort Collins (CSU). Her calendar page had every upcoming event; open search found none of them."
     },
@@ -84,14 +135,22 @@
     {
       "slug": "gillian-welch",
       "name": "Gillian Welch",
-      "aliases": ["Gillian Welch & David Rawlings", "Gillian Welch and David Rawlings", "Welch & Rawlings"],
+      "aliases": [
+        "Gillian Welch & David Rawlings",
+        "Gillian Welch and David Rawlings",
+        "Welch & Rawlings"
+      ],
       "kind": "musician",
       "region": "default",
       "discover": true,
       "sources": [
-        {"url": "https://gillianwelch.com/tour/", "type": "html", "status": "unverified"}
+        {
+          "url": "https://cdn.seated.com/api/tour/db4e9faf-eda8-4bee-a535-7d6a7469b742?include=tour-events",
+          "type": "seated",
+          "status": "confirmed"
+        }
       ],
-      "notes": "Usually tours as a duo with David Rawlings. Has played Red Rocks."
+      "notes": "Usually tours as a duo with David Rawlings. Tour page is https://www.gillianwelch-davidrawlings.com/tour, which embeds a Seated widget. The source above is that widget's feed."
     },
     {
       "slug": "valerie-june",
@@ -101,8 +160,16 @@
       "region": "default",
       "discover": true,
       "sources": [
-        {"url": "https://valeriejune.com/tour", "type": "html", "status": "unverified"},
-        {"url": "https://www.jambase.com/band/valerie-june/tour-dates", "type": "aggregator", "status": "unverified"}
+        {
+          "url": "https://valeriejune.com/tour",
+          "type": "html",
+          "status": "unverified"
+        },
+        {
+          "url": "https://www.jambase.com/band/valerie-june/tour-dates",
+          "type": "aggregator",
+          "status": "unverified"
+        }
       ],
       "notes": "Name collides with ordinary words ('June'). Match the exact phrase only."
     },
@@ -114,10 +181,13 @@
       "region": "anywhere",
       "discover": true,
       "sources": [
-        {"url": "https://agnesobel.os.fan", "type": "html", "status": "unverified"},
-        {"url": "https://www.bandsintown.com/a/358692", "type": "aggregator", "status": "unverified"}
+        {
+          "url": "https://www.agnesobel.com/",
+          "type": "rendered",
+          "status": "confirmed"
+        }
       ],
-      "notes": "Berlin-based. Her own posts point to the os.fan page for dates. It may be JavaScript-heavy."
+      "notes": "Berlin-based. Tour dates on her homepage come from a Squarespace tour-dates block (Bandsintown data). The visible list omits years. The rendered output's 'DATES IN PAGE MARKUP' section has the full dates."
     },
     {
       "slug": "jeanette-winterson",
@@ -132,12 +202,20 @@
     {
       "slug": "emily-st-john-mandel",
       "name": "Emily St. John Mandel",
-      "aliases": ["Emily Mandel"],
+      "aliases": [
+        "Emily Mandel"
+      ],
       "kind": "author",
       "region": "default",
       "discover": true,
-      "sources": [],
-      "notes": "Touring 'Exit Party' (2026). No events page found."
+      "sources": [
+        {
+          "url": "https://www.emilymandel.com/events",
+          "type": "rendered",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "Touring 'Exit Party' (2026). Her events page is a Wix page and was empty on Dec 2, 2026, even though she had a Dec 10 Boise event. Discovery search matters here."
     },
     {
       "slug": "eowyn-ivey",
@@ -146,15 +224,15 @@
       "kind": "author",
       "region": "default",
       "discover": true,
-      "sources": [
-        {"url": "https://eowynivey.com/wp-json/tribe/events/v1/events", "type": "tribe", "status": "inferred"}
-      ],
-      "notes": "Alaska-based. Her site runs The Events Calendar plugin (seen in its asset paths), so the REST endpoint should exist."
+      "sources": [],
+      "notes": "Alaska-based. Not touring as of Dec 2026. Monthly discovery search only."
     },
     {
       "slug": "haruki-murakami",
       "name": "Haruki Murakami",
-      "aliases": ["村上春樹"],
+      "aliases": [
+        "村上春樹"
+      ],
       "kind": "author",
       "region": "default",
       "discover": true,

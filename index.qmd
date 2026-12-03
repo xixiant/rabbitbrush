@@ -12,7 +12,7 @@ format:
   <div class="hero-title">rubber rabbitbrush</div>
 </div>
 
-<p class="page-links"><a href="events.html">upcoming author events →</a></p>
+<p class="page-links"><a href="events.html">upcoming events →</a></p>
 
 ```{r}
 #| echo: false

@@ -1,5 +1,5 @@
 ---
-title: "author events"
+title: "upcoming events"
 format:
   html:
     theme: darkly
@@ -9,8 +9,8 @@ format:
 
 <div class="events-head">
   <a class="back-link" href="./">← rubber rabbitbrush</a>
-  <h1>Upcoming author events</h1>
-  <p class="events-intro">Readings, talks and shows by a few writers and musicians I follow. Checked every Monday.</p>
+  <h1>Upcoming events</h1>
+  <p class="events-intro">Readings, talks and shows by a few writers and musicians. Checked every Monday.</p>
 </div>
 
 ```{ojs}
