@@ -12,6 +12,8 @@ format:
   <div class="hero-title">rubber rabbitbrush</div>
 </div>
 
+<p class="page-links"><a href="events.html">upcoming author events →</a></p>
+
 ```{r}
 #| echo: false
 library(tibble)

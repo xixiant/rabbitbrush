@@ -66,3 +66,60 @@
   max-height: 140px;
   object-fit: contain;
 }
+
+/* ---------- homepage link to events ---------- */
+
+.page-links {
+  text-align: center;
+  margin: -1.25em 0 2em;
+  font-size: 1.05rem;
+}
+
+/* ---------- events page ---------- */
+
+.events-head { margin: 1.5em 0 1.75em; }
+.events-head h1 { margin: 0.4em 0 0.3em; font-weight: 700; }
+.back-link { font-size: 0.9rem; text-decoration: none; opacity: 0.8; }
+.events-intro, .events-updated, .events-empty { opacity: 0.8; }
+.events-updated { font-size: 0.85rem; margin-top: 2em; }
+
+.event-month h2 {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+  margin: 1.75em 0 0.5em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.event-list { list-style: none; padding: 0; margin: 0; }
+
+.event {
+  display: grid;
+  grid-template-columns: 8.5em 1fr;
+  gap: 1em;
+  padding: 0.85em 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.event-date { font-weight: 600; white-space: nowrap; }
+.event-time { display: block; font-weight: 400; font-size: 0.85rem; opacity: 0.7; }
+.event-who { font-weight: 700; }
+.event-where { font-size: 0.9rem; opacity: 0.8; }
+
+.tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  padding: 0.1em 0.55em;
+  margin-left: 0.4em;
+  border-radius: 999px;
+  vertical-align: 0.1em;
+  letter-spacing: 0.03em;
+}
+.tag-virtual { background: rgba(55, 90, 127, 0.6); }
+.tag-check { background: rgba(243, 156, 18, 0.35); cursor: help; }
+
+@media (max-width: 540px) {
+  .event { grid-template-columns: 1fr; gap: 0.2em; }
+}

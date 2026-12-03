@@ -1,0 +1,78 @@
+---
+title: "author events"
+format:
+  html:
+    theme: darkly
+    toc: false
+    css: style.css
+---
+
+<div class="events-head">
+  <a class="back-link" href="./">← rubber rabbitbrush</a>
+  <h1>Upcoming author events</h1>
+  <p class="events-intro">Readings, talks and shows by a few writers and musicians I follow. Checked every Monday.</p>
+</div>
+
+```{ojs}
+//| echo: false
+data = fetch("events.json", { cache: "no-store" })
+  .then(r => (r.ok ? r.json() : { events: [], failed: true }))
+  .catch(() => ({ events: [], failed: true }))
+```
+
+```{ojs}
+//| echo: false
+{
+  // ISO dates are parsed as local calendar dates, not UTC midnight.
+  const asDate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const fmt = (d, opts) => d.toLocaleDateString("en-US", opts);
+  const todayIso = new Date().toLocaleDateString("en-CA");
+
+  if (data.failed) {
+    return html`<p class="events-empty">The event list didn't load. Try again in a bit.</p>`;
+  }
+
+  // The weekly run prunes past events. This also hides any that passed since.
+  const events = (data.events ?? [])
+    .filter(e => (e.end ?? e.start) >= todayIso)
+    .sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
+
+  const updated = data.updated_at
+    ? html`<p class="events-updated">Last checked ${fmt(new Date(data.updated_at), { month: "long", day: "numeric", year: "numeric" })}.</p>`
+    : "";
+
+  if (!events.length) {
+    return html`<p class="events-empty">Nothing on the calendar right now.</p>${updated}`;
+  }
+
+  const when = e => {
+    const s = asDate(e.start);
+    if (!e.end || e.end === e.start) return fmt(s, { weekday: "short", month: "short", day: "numeric" });
+    const t = asDate(e.end);
+    const endOpts = t.getMonth() === s.getMonth() ? { day: "numeric" } : { month: "short", day: "numeric" };
+    return `${fmt(s, { month: "short", day: "numeric" })}–${fmt(t, endOpts)}`;
+  };
+
+  const where = e => e.virtual
+    ? "Online"
+    : [e.venue, e.city, e.state ?? e.country].filter(Boolean).join(", ");
+
+  const row = e => html`<li class="event">
+    <div class="event-date">${when(e)}${e.time_local ? html`<span class="event-time">${e.time_local}</span>` : ""}</div>
+    <div class="event-body">
+      <div class="event-who">${e.name}</div>
+      <div class="event-title">${e.url ? html`<a href=${e.url} target="_blank" rel="noopener">${e.title ?? "Event details"}</a>` : (e.title ?? "")}</div>
+      <div class="event-where">${where(e)}
+        ${e.virtual ? html`<span class="tag tag-virtual">virtual</span>` : ""}
+        ${e.public === null ? html`<span class="tag tag-check" title="The listing doesn't say whether it's open to the public">check</span>` : ""}
+      </div>
+    </div>
+  </li>`;
+
+  const months = d3.groups(events, e => e.start.slice(0, 7));
+  return html`${months.map(([ym, list]) => html`<section class="event-month">
+      <h2>${fmt(asDate(ym + "-01"), { month: "long", year: "numeric" })}</h2>
+      <ul class="event-list">${list.map(row)}</ul>
+    </section>`)}${updated}`;
+}
+```

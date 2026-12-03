@@ -45,7 +45,7 @@ This drops past, undated, private, and out-of-region events, removes duplicates,
 
 Overwrite `state/last-run.md` with the run summary. A GitHub Actions workflow posts this file as an issue, and GitHub emails the owner. Use this order:
 
-1. A first line: `Run date YYYY-MM-DD.`
+1. A first line: `Run date YYYY-MM-DD.`, using the date from the rules report. It is in Mountain time, which can differ from the UTC date.
 2. **New events**, copied from the report's NEW EVENTS list. If there are none, write "No new events this week." on its own line.
 3. **Sources that failed**: any URL that didn't load or showed no event list, one line each.
 4. **Dropped for a missing county**, if any, so the owner can check them.
@@ -54,7 +54,7 @@ Keep it short. No other commentary. Write this file every run, even when nothing
 
 ## 4. Commit and push
 
-Commit `events.json`, `state/sent.json`, and `state/last-run.md` with the message `Weekly events update YYYY-MM-DD`, and push directly to `main` (not a `claude/` branch). Do not commit `candidates.json` or change any other file. If the push fails, say so at the top of your final message.
+Commit `events.json`, `state/sent.json`, and `state/last-run.md` with the message `Weekly events update YYYY-MM-DD` (the same Mountain date), and push directly to `main` (not a `claude/` branch). Do not commit `candidates.json` or change any other file. If the push fails, say so at the top of your final message.
 
 ## 5. Finish
 

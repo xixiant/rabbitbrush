@@ -36,6 +36,7 @@ events page (Quarto, OJS cell) ◄── fetches /events.json at view time
 
 | File | Written by | Purpose |
 |---|---|---|
+| `events.qmd` | Claude | The events page. An OJS cell loads `events.json` in the browser |
 | `authors.json` | you | Who to track, region rules, known event pages |
 | `tracker/rules.py` | Claude (v1), you (extend) | Date, region, public, and dedupe checks. Merges into `events.json` |
 | `tracker/TASK.md` | you and Claude | The scheduled task's prompt |
@@ -146,10 +147,9 @@ Matching is by county, so every in-person US candidate needs `state` and `county
 
 ## Who builds what
 
-**Claude (v1):** this skeleton, `tracker/rules.py`, the scheduled task, and a first test run. In v1 the task fetches every source page itself each week.
+**Claude (v1):** this skeleton, `tracker/rules.py`, the events page, the scheduled task, and a first test run. In v1 the task fetches every source page itself each week.
 
 **You:**
 1. Check the `unverified` and `inferred` sources in `authors.json`. Add event pages for Bacigalupi, Winterson, Mandel, and Groff if they have them.
-2. Build the events page: a Quarto `.qmd` with an OJS cell that fetches `/events.json` when viewed. No re-render is needed when events change.
-3. Build the v2 fetcher in GitHub Actions: fetch, strip, hash, diff, and emit `changes.json`, with parsers for `tribe` and JSON-LD `Event` blocks.
-4. Optional: a distance-based region rule.
+2. Build the v2 fetcher in GitHub Actions: fetch, strip, hash, diff, and emit `changes.json`, with parsers for `tribe` and JSON-LD `Event` blocks.
+3. Optional: a distance-based region rule.
