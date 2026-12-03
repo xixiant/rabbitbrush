@@ -23,7 +23,7 @@ authors.json ──► fetcher: fetch → strip → hash → diff ──► chan
                  2. extract events → candidates.json
                  3. monthly: web search for events not on known pages
                  4. tracker/rules.py: date, region, dedupe ──► events.json
-                 5. commit, then end with a summary  ──► email
+                 5. write state/last-run.md, commit ──► notify.yml opens an issue ──► email
                                                               │
 events page (Quarto, OJS cell) ◄── fetches /events.json at view time
 ```
@@ -41,7 +41,9 @@ events page (Quarto, OJS cell) ◄── fetches /events.json at view time
 | `tracker/TASK.md` | you and Claude | The scheduled task's prompt |
 | `tests/test_rules.py` | Claude | `python -m unittest discover tests` |
 | `events.json` | scheduled task | Published list of matching upcoming events |
-| `state/sent.json` | scheduled task | IDs of events already emailed |
+| `state/sent.json` | scheduled task | IDs of events already announced |
+| `state/last-run.md` | scheduled task | This week's run summary |
+| `.github/workflows/notify.yml` | Claude | Posts `state/last-run.md` as a `weekly-run` issue and closes last week's. GitHub emails the owner |
 | `candidates.json` | scheduled task | Raw extracted events for one run. Gitignored |
 | `state/pages/<slug>-<n>.txt`, `.sha256` | fetcher (v2) | Last stripped text and hash of each source page |
 | `changes.json` | fetcher (v2) | What changed since the last run |
@@ -139,7 +141,7 @@ Matching is by county, so every in-person US candidate needs `state` and `county
 ### Schedule
 
 - Fetcher (v2): Mondays 05:00 Mountain. Cron is written in UTC, so it shifts an hour with daylight saving.
-- Scheduled task: Mondays, a little after 07:00 Mountain.
+- Scheduled task: Mondays 14:10 UTC (07:10 Mountain in winter, 08:10 in summer). It reads `tracker/TASK.md` each run.
 - Discovery search: the first Monday of each month, at most 3 searches per author.
 
 ## Who builds what

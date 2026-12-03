@@ -1,10 +1,10 @@
 # Weekly author event check (scheduled task prompt)
 
-This file is the prompt for the weekly Claude scheduled task. Edit it here, then update the task to match.
+The weekly Claude scheduled task reads this file at the start of every run, so edits here take effect on the next run.
 
 ---
 
-You are running the weekly author event check for the `xixiant/rabbitbrush` repo. Work from the repo root. The run summary you end with is emailed to the owner, so make it readable.
+You are running the weekly author event check for the `xixiant/rabbitbrush` repo. Work from the repo root. The owner reads your summary by email, so make it readable.
 
 ## 1. Collect candidates
 
@@ -41,16 +41,21 @@ python -m tracker.rules merge candidates.json
 
 This drops past, undated, private, and out-of-region events, removes duplicates, updates `events.json`, and records new events in `state/sent.json`. Keep its printed report.
 
-## 3. Commit
+## 3. Write the summary
 
-If `events.json` or `state/sent.json` changed, commit them with the message `Weekly events update YYYY-MM-DD` and push to `main`. Do not commit `candidates.json` or change any other file.
+Overwrite `state/last-run.md` with the run summary. A GitHub Actions workflow posts this file as an issue, and GitHub emails the owner. Use this order:
 
-## 4. End with the summary
+1. A first line: `Run date YYYY-MM-DD.`
+2. **New events**, copied from the report's NEW EVENTS list. If there are none, write "No new events this week." on its own line.
+3. **Sources that failed**: any URL that didn't load or showed no event list, one line each.
+4. **Dropped for a missing county**, if any, so the owner can check them.
 
-Your final message becomes the email. Use this order:
+Keep it short. No other commentary. Write this file every run, even when nothing changed, so the owner knows the run happened.
 
-1. **New events**, copied from the report's NEW EVENTS list. If there are none, say "No new events this week." on its own line.
-2. **Sources that failed**: any URL that didn't load or showed no event list, one line each.
-3. **Dropped for a missing county**, if any, so the owner can check them.
+## 4. Commit and push
 
-Keep it short. No other commentary.
+Commit `events.json`, `state/sent.json`, and `state/last-run.md` with the message `Weekly events update YYYY-MM-DD`, and push directly to `main` (not a `claude/` branch). Do not commit `candidates.json` or change any other file. If the push fails, say so at the top of your final message.
+
+## 5. Finish
+
+End with the same text you wrote to `state/last-run.md`.

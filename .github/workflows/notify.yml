@@ -1,0 +1,35 @@
+name: Weekly events notice
+
+# The weekly Claude task commits state/last-run.md. This posts it as an issue,
+# so GitHub emails the repo owner, and closes last week's issue.
+
+on:
+  push:
+    branches: [main]
+    paths: [state/last-run.md]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Open this week's issue and close last week's
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          test -s state/last-run.md || { echo "state/last-run.md is empty"; exit 1; }
+          gh label create weekly-run --color 5a7d5a \
+            --description "Weekly author event summary" 2>/dev/null || true
+          for n in $(gh issue list --label weekly-run --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --reason completed
+          done
+          gh issue create --label weekly-run \
+            --title "Author events, $(TZ=America/Denver date +%F)" \
+            --body-file state/last-run.md
