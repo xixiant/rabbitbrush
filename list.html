@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>who's on the list · rubber rabbitbrush</title>
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-wght.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1><a href="./">rubber rabbitbrush</a></h1>
+    <p>Who's on the list. The tracker checks these people and places every Monday.</p>
+  </header>
+  <hr>
+
+  <main>
+    <div id="roster" class="roster"><p class="muted">Loading…</p></div>
+    <p class="muted">Numbers are upcoming events found so far, anywhere.</p>
+
+    <div id="annual" class="annual"></div>
+
+    <a class="btn" href="./">home</a>
+  </main>
+
+</div>
+<script>
+(async () => {
+  const el = (tag, text) => { const n = document.createElement(tag); if (text) n.textContent = text; return n; };
+  const getJSON = url => fetch(url, { cache: "no-store" }).then(r => r.json()).catch(() => ({}));
+  const [roster, data, annual] = await Promise.all([getJSON("authors.json"), getJSON("events.json"), getJSON("annual.json")]);
+  const today = new Date().toLocaleDateString("en-CA");
+
+  // Upcoming events per person or place
+  const counts = new Map();
+  for (const e of data.events || []) {
+    if ((e.end || e.start) >= today) counts.set(e.slug, (counts.get(e.slug) || 0) + 1);
+  }
+
+  const groups = [
+    ["Writers", ["author"]],
+    ["Musicians", ["musician"]],
+    ["Comedy and talks", ["comedian", "speaker"]],
+    ["Places", ["venue"]],
+  ];
+  const last = n => n.split(" ").at(-1);
+  const box = document.getElementById("roster");
+  box.innerHTML = "";
+  for (const [title, kinds] of groups) {
+    const list = (roster.authors || []).filter(a => kinds.includes(a.kind))
+      .sort(title === "Places" ? (a, b) => a.name.localeCompare(b.name) : (a, b) => last(a.name).localeCompare(last(b.name)));
+    if (!list.length) continue;
+    const sec = box.appendChild(el("section"));
+    sec.append(el("h3", title));
+    const ul = sec.appendChild(el("ul"));
+    for (const a of list) {
+      const li = ul.appendChild(el("li"));
+      const name = el(a.homepage ? "a" : "span", a.name);
+      if (a.homepage) name.href = a.homepage;
+      li.append(name);
+      const n = counts.get(a.slug);
+      if (n) li.append(` (${n})`);
+    }
+  }
+
+  // Annual festivals and conferences: dated editions first, soonest first, then the rest
+  const yearly = (annual.events || []).map(e => {
+    const over = e.next_start && (e.next_end || e.next_start) < today;
+    return { ...e, label: !over && e.next_label ? e.next_label : null };
+  });
+  if (yearly.length) {
+    yearly.sort((a, b) => (a.label ? 0 : 1) - (b.label ? 0 : 1) || (a.label ? a.next_start.localeCompare(b.next_start) : 0));
+    const sec = document.getElementById("annual");
+    sec.append(el("h2", "Every year"));
+    const ul = sec.appendChild(el("ul"));
+    for (const e of yearly) {
+      const li = ul.appendChild(el("li"));
+      const a = el("a", e.name); a.href = e.url;
+      const when = e.label || "Usually " + e.usually[0].toLowerCase() + e.usually.slice(1);
+      li.append(a, `, ${[e.host, e.city].filter(Boolean).join(", ")}. ${when}. ${e.about}`);
+    }
+  }
+})();
+</script>
+</body>
+</html>

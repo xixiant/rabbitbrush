@@ -2,12 +2,15 @@
 
 Personal website (rubber rabbitbrush) plus an author event tracker.
 
-The site is a Quarto page rendered locally. GitHub Pages serves the repo root, so every push publishes. The tracker is a weekly Claude scheduled task that writes `events.json` to the root, where the site's events page reads it.
+The site is hand-written HTML, with no build step. GitHub Pages serves the repo root, so every push publishes. The tracker is a weekly Claude scheduled task that writes `events.json` to the root, where the home page reads it.
 
 ## Site
 
-- Edit `index.qmd` and `style.css`, then render: `quarto render index.qmd`. Commit the rendered `index.html` and `index_files/` along with the source.
-- `index.qmd` runs an R chunk (tibble, purrr, htmltools) to build the link cards.
+- `index.html` is the home page. Its event list reads `events.json` and `authors.json` in the browser, so the weekly run updates it with no render.
+- `list.html` is 'who's on the list': `authors.json` grouped by kind with upcoming-event counts, plus `annual.json` as 'Every year'.
+- `site.css` styles both pages. The font is Atkinson Hyperlegible Next (SIL Open Font License), self-hosted in `fonts/` with its license. `fonts/fonts.css` declares it for all pages, the quiz included.
+- `events.html` only redirects old links to the home page, keeping any `#everywhere+places` filter.
+- `quiz/` is the shrub quiz. Rebuild its questions and photos from the deck with `python quiz/build_quiz.py "<path>/Plants of Roxborough.pptx"`. The answer key lives in that script.
 - `.nojekyll` tells Pages to serve files as-is.
 - No `CNAME` yet. Add one containing `rabbitbrush.net` when the domain's DNS is ready.
 
@@ -25,7 +28,7 @@ authors.json ──► fetcher: fetch → strip → hash → diff ──► chan
                  4. tracker/rules.py: date, region, dedupe ──► events.json
                  5. write state/last-run.md, commit ──► notify.yml opens an issue ──► email
                                                               │
-events page (Quarto, OJS cell) ◄── fetches /events.json at view time
+home page (index.html) ◄── fetches /events.json at view time
 ```
 
 **Why the split:** the scheduled task's shell can only reach GitHub and package registries. It reads web pages only through its own web tools, which return summaries rather than raw HTML. GitHub Actions has full network access, so the hash-and-diff work will live there.
@@ -36,7 +39,7 @@ events page (Quarto, OJS cell) ◄── fetches /events.json at view time
 
 | File | Written by | Purpose |
 |---|---|---|
-| `events.qmd` | Claude | The events page. An OJS cell loads `events.json` in the browser |
+| `index.html`, `list.html` | Claude | Home page with the event list, and who's on the list. Both load the JSON files in the browser |
 | `authors.json` | you | Who to track, region rules, known event pages |
 | `annual.json` | you, scheduled task (dates) | Annual festivals and conferences for the "Every year" section. The task refreshes next dates monthly |
 | `tracker/rules.py` | Claude (v1), you (extend) | Date, region, public, and dedupe checks. Merges into `events.json` |
@@ -72,11 +75,11 @@ python -m unittest discover tests
 
 `authors.json` lists people (`kind` author, musician, comedian or speaker) and places (`kind` venue). Places are bookstores, reading series and campus calendars: Boulder Bookstore, Tattered Cover (via its Eventbrite page), Colorado College Visiting Writers, CU Boulder talks, Old Firehouse Books, Innisfree Poetry Bookstore (search only, since its website is broken), and the Newman Center for the Performing Arts at the University of Denver (DU), which hosts the 'Denver Post' Pen & Podium author series. Place entries capture every public one-off event there, within any limits in their `notes`, with the featured author as `name` and the book or talk as `title`. The merge drops a place event missing either.
 
-The events page has two toggles. People / Places / Both picks whose events show, defaulting to People. Close to us / Everything everywhere is described below. The choice is kept in the URL, e.g. `events.html#everywhere+places`.
+The home page's event list has two sets of buttons. People / Places / Both picks whose events show, defaulting to Both. Close to us / Everything everywhere is described below. The choice is kept in the URL, e.g. `#everywhere+places`.
 
 Nothing is dropped for location. Every upcoming public event is published, with two flags:
 
-- **`near`**: inside the `default` region below. The events page's "Close to us" view shows these. "Everything everywhere" shows all.
+- **`near`**: inside the `default` region below. The home page's "Close to us" view shows these. "Everything everywhere" shows all.
 - **`match`**: passes the entry's own region rule. Only these are announced in the weekly summary and phone alert. Venue events are counted, not listed.
 
 A person appearing at a tracked venue is listed once, under the person.
@@ -97,7 +100,7 @@ Matching is by county, so every in-person US candidate needs `state` and `county
 
 ### Adding someone
 
-1. Add an entry to `authors` in `authors.json`. Required: `slug` (lowercase-hyphenated), `name`, `kind` (author, musician, comedian, speaker, or venue), `region` (`default` or `anywhere`), `discover` (true for people), `sources` (can be empty), `notes`. Optional: `aliases`, `homepage` (linked from the events page).
+1. Add an entry to `authors` in `authors.json`. Required: `slug` (lowercase-hyphenated), `name`, `kind` (author, musician, comedian, speaker, or venue), `region` (`default` or `anywhere`), `discover` (true for people), `sources` (can be empty), `notes`. Optional: `aliases`, `homepage` (linked from 'who's on the list').
 2. Find their events page, if any, and pick its `type` by how the page is built:
    - Dates visible in the page source: `html`.
    - A Seated widget (`data-artist-id` in the source): `seated`, with `https://cdn.seated.com/api/tour/<artist-id>?include=tour-events`.
@@ -185,7 +188,7 @@ Sites that block automated readers (a Cloudflare check, a 403) are left alone. D
 
 ## Who builds what
 
-**Claude (v1):** this skeleton, `tracker/rules.py`, the events page, the scheduled task, and a first test run. In v1 the task fetches every source page itself each week.
+**Claude (v1):** this skeleton, `tracker/rules.py`, the site pages, the scheduled task, and a first test run. In v1 the task fetches every source page itself each week.
 
 **You:**
 1. Check the `unverified` and `inferred` sources in `authors.json`. Add event pages for Bacigalupi, Winterson, Mandel, and Groff if they have them.

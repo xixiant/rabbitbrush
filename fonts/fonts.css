@@ -1,0 +1,12 @@
+/* Atkinson Hyperlegible Next, self-hosted. SIL Open Font License, see OFL.txt here.
+   From github.com/google/fonts (ofl/atkinsonhyperlegiblenext), subset to Latin. */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("AtkinsonHyperlegibleNext-wght.woff") format("woff");
+  font-weight: 200 800; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("AtkinsonHyperlegibleNext-Italic-wght.woff") format("woff");
+  font-weight: 200 800; font-style: italic; font-display: swap;
+}

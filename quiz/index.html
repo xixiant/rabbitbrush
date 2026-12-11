@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plants of Roxborough: two fibs and a fact</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  :root {
+    --bg: #222; --card: #303030; --line: #444; --text: #eee; --muted: #aaa;
+    --accent: #375a7f; --good: #00bc8c; --bad: #e74c3c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font: 17px/1.45 "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 14px 16px 40px; }
+  a { color: #8fb7e0; }
+  h1 { font-size: 1.6rem; margin: .4em 0 .2em; line-height: 1.2; }
+  .muted { color: var(--muted); }
+  .hidden { display: none !important; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; font-size: .9rem; color: var(--muted); }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; margin: 8px 0 14px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+
+  .photo {
+    width: 100%; aspect-ratio: 8 / 9; max-height: 52vh; object-fit: cover; display: block;
+    border-radius: 12px; background: #111;
+  }
+  .plant { font-size: 1.35rem; font-weight: 700; margin: 12px 0 2px; }
+  .prompt { margin: 0 0 12px; color: var(--muted); }
+
+  .opt {
+    display: flex; gap: 10px; width: 100%; text-align: left; margin: 0 0 10px;
+    padding: 14px; border: 2px solid var(--line); border-radius: 12px;
+    background: var(--card); color: var(--text); font: inherit; font-size: .95rem;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .opt .letter { font-weight: 700; color: var(--muted); flex: 0 0 auto; }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--good); background: #1f3d35; }
+  .opt.wrong { border-color: var(--bad); background: #452a27; }
+  .opt.faded { opacity: .55; }
+
+  .feedback { border-radius: 12px; padding: 14px 16px; margin: 4px 0 14px; background: var(--card); border-left: 6px solid var(--good); }
+  .feedback.bad { border-left-color: var(--bad); }
+  .verdict { font-weight: 700; font-size: 1.15rem; margin: 0 0 6px; }
+  .feedback p { margin: 0; font-size: .95rem; }
+
+  .btn {
+    display: block; width: 100%; padding: 15px; border: 0; border-radius: 12px;
+    background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .score-big { font-size: 4rem; font-weight: 800; text-align: center; margin: .2em 0 0; }
+  .center { text-align: center; }
+  .recap { list-style: none; padding: 0; margin: 18px 0; }
+  .recap li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+
+  <section id="intro">
+    <img class="photo" src="img/01-rubber-rabbitbrush.jpg" alt="Rubber rabbitbrush">
+    <h1>Plants of Roxborough</h1>
+    <p class="muted">In the style of <i>Wait Wait... Don't Tell Me!</i>, pick which story is true.</p>
+    <button class="btn" id="start">Start</button>
+    <p class="center"><a href="../">← rabbitbrush</a></p>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="top"><span id="progress"></span><span id="running"></span></div>
+    <div class="bar"><div id="barfill"></div></div>
+    <img class="photo" id="photo" alt="">
+    <div class="plant" id="plant"></div>
+    <p class="prompt">Which of these is the real story?</p>
+    <div id="options"></div>
+    <div id="feedback" class="feedback hidden">
+      <p class="verdict" id="verdict"></p>
+      <p id="truth"></p>
+    </div>
+    <button class="btn hidden" id="next">Next</button>
+  </section>
+
+  <section id="end" class="hidden">
+    <p class="score-big" id="final"></p>
+    <p class="center" id="quip"></p>
+    <ul class="recap" id="recap"></ul>
+    <button class="btn" id="again">Play again</button>
+    <p class="center"><a href="../">← rabbitbrush</a></p>
+  </section>
+
+</main>
+<script src="questions.js"></script>
+<script>
+(() => {
+  const Q = window.QUESTIONS;
+  const $ = id => document.getElementById(id);
+  let i, score, results;
+
+  const show = id => ["intro", "game", "end"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+
+  function shuffle(a) {
+    a = a.slice();
+    for (let k = a.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [a[k], a[j]] = [a[j], a[k]];
+    }
+    return a;
+  }
+
+  function start() {
+    i = 0; score = 0; results = [];
+    show("game");
+    render();
+  }
+
+  function render() {
+    const q = Q[i];
+    $("progress").textContent = `Plant ${i + 1} of ${Q.length}`;
+    $("running").textContent = `Score ${score}`;
+    $("barfill").style.width = `${(i / Q.length) * 100}%`;
+    $("photo").src = q.img;
+    $("photo").alt = q.name;
+    $("plant").textContent = q.name;
+    $("feedback").classList.add("hidden");
+    $("next").classList.add("hidden");
+
+    const box = $("options");
+    box.innerHTML = "";
+    // Shuffle so the true story isn't always in the same slot as on the slide
+    shuffle(q.options.map((text, idx) => ({ text, idx }))).forEach((o, n) => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.dataset.idx = o.idx;
+      const letter = document.createElement("span");
+      letter.className = "letter";
+      letter.textContent = "ABC"[n];
+      const t = document.createElement("span");
+      t.textContent = o.text;
+      b.append(letter, t);
+      b.addEventListener("click", () => choose(o.idx));
+      box.append(b);
+    });
+
+    if (Q[i + 1]) new Image().src = Q[i + 1].img;  // preload next photo
+    window.scrollTo(0, 0);
+  }
+
+  function choose(idx) {
+    const q = Q[i];
+    const right = idx === q.answer;
+    if (right) score++;
+    results.push(right);
+
+    document.querySelectorAll(".opt").forEach(b => {
+      const k = +b.dataset.idx;
+      b.disabled = true;
+      if (k === q.answer) b.classList.add("correct");
+      else if (k === idx) b.classList.add("wrong");
+      else b.classList.add("faded");
+    });
+
+    $("verdict").textContent = right ? "Yes! That one's true." : "Nope, that one's a fib.";
+    $("truth").textContent = q.truth;
+    $("feedback").classList.toggle("bad", !right);
+    $("feedback").classList.remove("hidden");
+    $("running").textContent = `Score ${score}`;
+    $("next").textContent = i === Q.length - 1 ? "See my score" : "Next plant";
+    $("next").classList.remove("hidden");
+    $("feedback").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function next() {
+    i++;
+    if (i < Q.length) return render();
+    $("final").textContent = `${score} / ${Q.length}`;
+    $("quip").textContent =
+      score === Q.length ? "A perfect score. You should be leading the next plant walk." :
+      score >= 7 ? "Sharp eye for a fib." :
+      score >= 4 ? "Respectable. Truly, we could believe anything of a beautiful shrub" :
+                   "The fibbers win this round. The plants forgive you.";
+    const ul = $("recap");
+    ul.innerHTML = "";
+    Q.forEach((q, k) => {
+      const li = document.createElement("li");
+      li.textContent = `${results[k] ? "✓" : "✗"}  ${q.name}`;
+      li.style.color = results[k] ? "var(--good)" : "var(--bad)";
+      ul.append(li);
+    });
+    show("end");
+    window.scrollTo(0, 0);
+  }
+
+  $("start").addEventListener("click", start);
+  $("next").addEventListener("click", next);
+  $("again").addEventListener("click", start);
+})();
+</script>
+</body>
+</html>
