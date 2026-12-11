@@ -97,7 +97,8 @@
     "tribe": "WordPress 'The Events Calendar' REST feed. Read with: python -m tracker.fetch tribe <url>",
     "aggregator": "Third-party listing page (JamBase). Read with the web tools.",
     "search": "No readable page. Found by the weekly web search only.",
-    "localist": "Localist campus calendar API. Read with: python -m tracker.fetch localist <url>"
+    "localist": "Localist campus calendar API. Read with: python -m tracker.fetch localist <url>",
+    "livewhale": "LiveWhale campus calendar JSON feed. Read with: python -m tracker.fetch livewhale <url>"
   },
   "source_status": {
     "confirmed": "Read during setup and it lists events.",
@@ -500,6 +501,28 @@
       "discover": true,
       "sources": [],
       "notes": "Poetry-only bookstore at 1203 13th St, Boulder (Boulder County). As of December 2026 its website (innisfreepoetry.com) redirects to itself endlessly, so there is no readable calendar. Each run: try the homepage once with the web tools in case it's been fixed. If it still fails, that is expected: don't list it under Sources that failed and don't alert for it. Then run one search such as \"Innisfree\" Boulder poetry reading 2027. Skip the weekly open reading. Still open? Unconfirmed: no 2026 listings were found in December 2026."
+    },
+    {
+      "slug": "newman-center",
+      "name": "Newman Center for the Performing Arts",
+      "aliases": [
+        "Newman Center",
+        "Newman Center Presents",
+        "Pen & Podium",
+        "Denver Post Pen & Podium"
+      ],
+      "kind": "venue",
+      "region": "default",
+      "discover": true,
+      "sources": [
+        {
+          "url": "https://calendar.du.edu/live/json/events/group/Newman%20Center/",
+          "type": "livewhale",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "University of Denver's performing arts center, Denver (Denver County). The feed is DU's campus calendar filtered to the Newman Center's own listings: its Newman Center Presents season (concerts, dance, family shows) and outside presenters tagged Community Performance, including the Denver Post's Pen & Podium author series. Lamont School of Music recitals and DU Theatre are not in this feed and are out of scope. List every event in the feed. Set venue to '<hall>, Newman Center' (e.g. 'Gates Concert Hall, Newman Center'). If venue is null, open the event's url, and skip the event if it isn't at the Newman Center. `name` is the featured performer, company or author, without a presenter prefix: 'Cherry Creek Dance: The Nutcracker' gives name 'Cherry Creek Dance', title 'The Nutcracker'. 'Symphony of the Rockies presents Messiah' gives name 'Symphony of the Rockies', title 'Messiah'. 'Friends of Chamber Music: Nikolai Lugansky, piano' gives name 'Nikolai Lugansky', title 'Piano recital (Friends of Chamber Music)'. When the title is only the performer's name, use the kind of show from `about` as title, e.g. 'Concert'. Write names in normal case, not ALL CAPS. Pen & Podium: name is the author, title is 'Pen & Podium: <book>' using the book `about` names (e.g. name 'Virginia Evans', title 'Pen & Podium: The Correspondent'), or just 'Pen & Podium'. The 2026-27 series is sold out, but the box office keeps a waitlist, so public is true. Each run, also do one search for Pen & Podium dates the DU calendar doesn't list yet, e.g. \"Pen & Podium\" Denver Post 2027. The series is always at the Newman Center.",
+      "homepage": "https://newmancenterpresents.com/"
     }
   ],
   "kinds": {

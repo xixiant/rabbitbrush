@@ -41,7 +41,7 @@ events page (Quarto, OJS cell) ◄── fetches /events.json at view time
 | `annual.json` | you, scheduled task (dates) | Annual festivals and conferences for the "Every year" section. The task refreshes next dates monthly |
 | `tracker/rules.py` | Claude (v1), you (extend) | Date, region, public, and dedupe checks. Merges into `events.json` |
 | `tracker/TASK.md` | you and Claude | The scheduled task's prompt |
-| `tracker/fetch.py` | Claude | Reads `seated`, `tribe` and `localist` feeds, and JavaScript-built (`rendered`) pages the web tools can't see |
+| `tracker/fetch.py` | Claude | Reads `seated`, `tribe`, `localist` and `livewhale` feeds, and JavaScript-built (`rendered`) pages the web tools can't see |
 | `requirements.txt` | Claude | `playwright`, for `rendered` sources |
 | `tests/test_rules.py` | Claude | `python -m unittest discover tests` |
 | `events.json` | scheduled task | Published list of matching upcoming events |
@@ -60,6 +60,7 @@ python -m tracker.rules check                       # validate authors.json and 
 python -m tracker.fetch seated <url>                # print a Seated tour feed as events
 python -m tracker.fetch tribe <url>                 # print a WordPress Events Calendar feed
 python -m tracker.fetch localist <url>              # print a campus calendar (Localist) feed
+python -m tracker.fetch livewhale <url>             # print a campus calendar (LiveWhale) feed
 python -m tracker.fetch rendered <url>              # render a JS page, print text plus markup dates
 python -m tracker.rules merge candidates.json       # apply rules, update events.json and state/sent.json
 python -m tracker.rules merge candidates.json --dry-run --today 2027-01-04
@@ -69,7 +70,7 @@ python -m unittest discover tests
 
 ### People, places, and regions
 
-`authors.json` lists people (`kind` author, musician, comedian or speaker) and places (`kind` venue). Places are bookstores, reading series and campus calendars: Boulder Bookstore, Tattered Cover (via its Eventbrite page), Colorado College Visiting Writers, CU Boulder talks, Old Firehouse Books, and Innisfree Poetry Bookstore (search only, since its website is broken). Place entries capture every public one-off event there, within any limits in their `notes`, with the featured author as `name` and the book or talk as `title`. The merge drops a place event missing either.
+`authors.json` lists people (`kind` author, musician, comedian or speaker) and places (`kind` venue). Places are bookstores, reading series and campus calendars: Boulder Bookstore, Tattered Cover (via its Eventbrite page), Colorado College Visiting Writers, CU Boulder talks, Old Firehouse Books, Innisfree Poetry Bookstore (search only, since its website is broken), and the Newman Center for the Performing Arts at the University of Denver (DU), which hosts the 'Denver Post' Pen & Podium author series. Place entries capture every public one-off event there, within any limits in their `notes`, with the featured author as `name` and the book or talk as `title`. The merge drops a place event missing either.
 
 The events page has two toggles. People / Places / Both picks whose events show, defaulting to People. Close to us / Everything everywhere is described below. The choice is kept in the URL, e.g. `events.html#everywhere+places`.
 
@@ -102,6 +103,7 @@ Matching is by county, so every in-person US candidate needs `state` and `county
    - A Seated widget (`data-artist-id` in the source): `seated`, with `https://cdn.seated.com/api/tour/<artist-id>?include=tour-events`.
    - WordPress with The Events Calendar (`tribe-events` in the source): `tribe`, with `<site>/wp-json/tribe/events/v1/events`.
    - A Localist campus calendar (`calendar.<school>.edu`): `localist`, with `<calendar>/api/2/events?days=180&pp=100&type=<filter id>`. Filter ids are listed at `<calendar>/api/2/events/filters`.
+   - A LiveWhale campus calendar (`/live/` in its links): `livewhale`, with `<calendar>/live/json/events/group/<group name>/`. Also accepts `/tag/<tag>/` or `/search/<words>/` in place of `/group/...`.
    - Dates only appear after JavaScript runs (Wix, Squarespace widgets, Elfsight): `rendered`.
    - No page: leave `sources` empty. The weekly search still covers them.
 3. Run `python -m tracker.rules check`. The next weekly run picks them up.

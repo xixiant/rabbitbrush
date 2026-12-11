@@ -5,6 +5,7 @@ Usage (from the repo root):
     python -m tracker.fetch seated <api-url>
     python -m tracker.fetch tribe <api-url>
     python -m tracker.fetch localist <api-url>
+    python -m tracker.fetch livewhale <api-url>
     python -m tracker.fetch rendered <page-url>
 
 seated    Seated's public tour feed (the JSON the artist's own widget loads).
@@ -14,6 +15,10 @@ tribe     WordPress "The Events Calendar" REST feed (/wp-json/tribe/events/v1/ev
 localist  Localist campus calendar API (/api/2/events?...). Prints one event per
           line as JSON with its first upcoming date, how many times it recurs in
           the window, and the first 300 characters of its description.
+livewhale LiveWhale campus calendar JSON (/live/json/events/...). Prints one
+          line per run of shows on consecutive days, with start, end, the
+          hall, the calendar's tags and the first 300 characters of the
+          description. Canceled shows are left out.
 rendered  Loads the page in headless Chromium so JavaScript-built tour lists
           appear, then prints the visible text, followed by a DATES IN PAGE
           MARKUP section pairing each machine-readable date with its nearby
@@ -23,7 +28,10 @@ rendered  Loads the page in headless Chromium so JavaScript-built tour lists
 
 from __future__ import annotations
 
+import datetime as dt
+import html
 import json
+import re
 import sys
 import urllib.request
 
@@ -136,6 +144,83 @@ def fetch_localist(url: str) -> None:
         print("(no upcoming events in the feed)")
 
 
+def _plain(text: str | None) -> str:
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", text or "")).split())
+
+
+def _clock(iso: str) -> str | None:
+    """'2027-01-11T19:30:00-07:00' -> '7:30 PM' (local time, as listed)."""
+    if len(iso) < 16:
+        return None
+    h, m = int(iso[11:13]), iso[14:16]
+    return f"{(h - 1) % 12 + 1}:{m} {'AM' if h < 12 else 'PM'}"
+
+
+def livewhale_events(pages: list[dict]) -> list[dict]:
+    """The feed returns one item per show. Shows with the same title on the
+    same or consecutive days (a two-night run, a matinee plus an evening)
+    become one event with start and end."""
+    shows: dict = {}
+    for payload in pages:
+        for e in payload.get("data", []):
+            if e.get("is_canceled"):
+                continue
+            iso = e.get("date_iso") or ""
+            key = " ".join(_plain(e.get("title")).lower().split())
+            shows.setdefault(key, []).append((iso[:10], iso, e))
+    out = []
+    for items in shows.values():
+        items.sort(key=lambda x: x[1])
+        runs: list[list] = []
+        for day, iso, e in items:
+            if runs and (dt.date.fromisoformat(day) - dt.date.fromisoformat(runs[-1][-1][0])).days <= 1:
+                runs[-1].append((day, iso, e))
+            else:
+                runs.append([(day, iso, e)])
+        for run in runs:
+            first_day, first_iso, e = run[0]
+            last_day = run[-1][0]
+            # Some shows are entered at 2:00 AM for 2:00 PM. List the first
+            # show at a plausible hour.
+            first_iso = next((i for d, i, _ in run if d == first_day and i[11:13] >= "06"), first_iso)
+            location = _plain(e.get("location"))
+            if location.lower().startswith("sign in"):  # hidden from the public feed
+                location = ""
+            out.append({
+                "title": _plain(e.get("title")),
+                "start": first_day or None,
+                "end": last_day if last_day != first_day else None,
+                "time_local": None if e.get("is_all_day") else _clock(first_iso),
+                "shows": len(run),
+                "venue": location.split(",")[0] or None,
+                "address": location or None,
+                "tags": e.get("tags") or [],
+                "online": bool(e.get("is_online")),
+                "url": e.get("url"),
+                "about": _plain(e.get("description"))[:300] or None,
+            })
+    return sorted(out, key=lambda x: x["start"] or "")
+
+
+def fetch_livewhale(url: str) -> None:
+    base = url.split("?")[0].rstrip("/")
+    if "/response_fields/" not in base:
+        base += "/response_fields/location,tags,description"
+    pages, page, total = [], 1, 1
+    while page <= min(total, 10):
+        req = urllib.request.Request(f"{base}/?page={page}", headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            payload = json.load(r)
+        pages.append(payload)
+        total = (payload.get("meta") or {}).get("total_pages") or 1
+        page += 1
+    events = livewhale_events(pages)
+    for ev in events:
+        print(json.dumps(ev, ensure_ascii=False))
+    if not events:
+        print("(no upcoming events in the feed)")
+
+
 TAG_DATES_JS = """
 () => {
   // Widgets often hide the full date in a `datetime` attribute and show only
@@ -182,7 +267,7 @@ def fetch_rendered(url: str, channel: str | None = None) -> None:
 
 def main(argv=None) -> int:
     args = argv if argv is not None else sys.argv[1:]
-    if len(args) < 2 or args[0] not in ("seated", "tribe", "localist", "rendered"):
+    if len(args) < 2 or args[0] not in ("seated", "tribe", "localist", "livewhale", "rendered"):
         print(__doc__)
         return 2
     kind, url = args[0], args[1]
@@ -193,6 +278,8 @@ def main(argv=None) -> int:
         fetch_tribe(url)
     elif kind == "localist":
         fetch_localist(url)
+    elif kind == "livewhale":
+        fetch_livewhale(url)
     else:
         fetch_rendered(url, channel=args[2] if len(args) > 2 else None)
     return 0
