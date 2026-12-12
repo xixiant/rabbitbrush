@@ -13,13 +13,13 @@
 
   <header>
     <h1>rubber rabbitbrush</h1>
-    <p>Adrienne's home on the web.</p>
+    <p><a href="https://www.linkedin.com/in/adrienne-heller">Adrienne's</a> home on the web.</p>
   </header>
   <hr>
 
   <div class="cols">
     <main>
-      <h2>Upcoming events</h2>
+      <h2>Perusable events</h2>
       <div id="events" class="events"><p class="muted">Loading…</p></div>
       <noscript><p>The event list needs JavaScript.</p></noscript>
 
@@ -55,6 +55,8 @@
         <li><a href="https://www.dabedenver.org/">DABE</a></li>
         <li><a href="https://www.eff.org/">Electronic Frontier Foundation</a></li>
         <li><a href="https://t4america.org/">Transportation for America</a></li>
+        <li><a href="https://www.splcenter.org/">Southern Poverty Law Center</a></li>
+        <li><a href="https://www.aclu.org/">American Civil Liberties Union</a></li>
         <li><a href="https://www.poetryfoundation.org/">Poetry Foundation</a></li>
       </ul>
     </aside>
@@ -73,11 +75,11 @@
   try {
     [data, roster] = await Promise.all([getJSON("events.json"), getJSON("authors.json").catch(() => ({}))]);
   } catch {
-    box.innerHTML = "<p>The event list didn't load. Try again in a bit.</p>";
+    box.innerHTML = "<p>The event list didn't load. Try again later.</p>";
     return;
   }
 
-  // People are anyone we follow. Places are tracked venues.
+  
   const kinds = new Map((roster.authors || []).map(a => [a.slug, a.kind]));
   const today = new Date().toLocaleDateString("en-CA");  // YYYY-MM-DD, local time
   const upcoming = (data.events || [])
