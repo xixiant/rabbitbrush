@@ -45,5 +45,34 @@ class LiveWhaleTests(unittest.TestCase):
         self.assertIsNone(out[0]["venue"])
 
 
+def item(title, start, **kw):
+    e = {"id": "1", "recurring_id": "9", "title": title, "raw_start_time": start,
+         "ages": "Ages 18+", "venues": "Canyon Theater", "location": "Main Library, Theater",
+         "tags": "Reading", "changed": None, "private_event": "0", "registration_cost": "0",
+         "url": "https://calendar.example.org/event/1", "description": "Talk &amp; signing "}
+    e.update(kw)
+    return e
+
+
+class CommunicoTests(unittest.TestCase):
+    def test_repeats_group_by_title(self):
+        out = fetch.communico_events([item("Storytime", "2027-01-14 10:00:00", ages="All ages"),
+                                      item("Storytime", "2027-01-07 10:00:00", ages="All ages"),
+                                      item("Author Talk: Ann Patchett", "2027-02-03 18:30:00")])
+        self.assertEqual([(e["title"], e["start"], e["occurrences"], e["recurring"]) for e in out],
+                         [("Storytime", "2027-01-07", 2, True),
+                          ("Author Talk: Ann Patchett", "2027-02-03", 1, False)])
+        self.assertEqual(out[1]["time_local"], "6:30 PM")
+        self.assertEqual(out[1]["about"], "Talk & signing")
+        self.assertIsNone(out[1]["cost"])
+
+    def test_canceled_moved_and_child_only_are_left_out(self):
+        out = fetch.communico_events([item("Canceled", "2027-01-01 18:00:00", changed="1"),
+                                      item("Moved", "2027-01-02 18:00:00", changed="3"),
+                                      item("Baby Time", "2027-01-03 10:00:00", ages="Birth to age 5"),
+                                      item("Kept", "2027-01-04 18:00:00", changed="0")])
+        self.assertEqual([e["title"] for e in out], ["Kept"])
+
+
 if __name__ == "__main__":
     unittest.main()

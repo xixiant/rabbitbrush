@@ -44,7 +44,7 @@ home page (index.html) ◄── fetches /events.json at view time
 | `annual.json` | you, scheduled task (dates) | Annual festivals and conferences for the "Every year" section. The task refreshes next dates monthly |
 | `tracker/rules.py` | Claude (v1), you (extend) | Date, region, public, and dedupe checks. Merges into `events.json` |
 | `tracker/TASK.md` | you and Claude | The scheduled task's prompt |
-| `tracker/fetch.py` | Claude | Reads `seated`, `tribe`, `localist` and `livewhale` feeds, and JavaScript-built (`rendered`) pages the web tools can't see |
+| `tracker/fetch.py` | Claude | Reads `seated`, `tribe`, `localist`, `livewhale` and `communico` feeds, and JavaScript-built (`rendered`) pages the web tools can't see |
 | `requirements.txt` | Claude | `playwright`, for `rendered` sources |
 | `tests/test_rules.py` | Claude | `python -m unittest discover tests` |
 | `events.json` | scheduled task | Published list of matching upcoming events |
@@ -64,6 +64,7 @@ python -m tracker.fetch seated <url>                # print a Seated tour feed a
 python -m tracker.fetch tribe <url>                 # print a WordPress Events Calendar feed
 python -m tracker.fetch localist <url>              # print a campus calendar (Localist) feed
 python -m tracker.fetch livewhale <url>             # print a campus calendar (LiveWhale) feed
+python -m tracker.fetch communico <url>             # print a library calendar (Communico) feed
 python -m tracker.fetch rendered <url>              # render a JS page, print text plus markup dates
 python -m tracker.rules merge candidates.json       # apply rules, update events.json and state/sent.json
 python -m tracker.rules merge candidates.json --dry-run --today 2027-01-04
@@ -107,6 +108,8 @@ Matching is by county, so every in-person US candidate needs `state` and `county
    - WordPress with The Events Calendar (`tribe-events` in the source): `tribe`, with `<site>/wp-json/tribe/events/v1/events`.
    - A Localist campus calendar (`calendar.<school>.edu`): `localist`, with `<calendar>/api/2/events?days=180&pp=100&type=<filter id>`. Filter ids are listed at `<calendar>/api/2/events/filters`.
    - A LiveWhale campus calendar (`/live/` in its links): `livewhale`, with `<calendar>/live/json/events/group/<group name>/`. Also accepts `/tag/<tag>/` or `/search/<words>/` in place of `/group/...`.
+   - A Communico library calendar (`libnet.info` or `communico.co` in the source): `communico`, with `https://<library>.libnet.info/eeventcaldata`. The fetcher asks for the next 180 days.
+   - A LibCal library calendar (`libcal.com`): no reader yet. Its JSON answers one day at a time. Prefer the library's own series page (`html`).
    - Dates only appear after JavaScript runs (Wix, Squarespace widgets, Elfsight): `rendered`.
    - No page: leave `sources` empty. The weekly search still covers them.
 3. Run `python -m tracker.rules check`. The next weekly run picks them up.

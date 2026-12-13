@@ -98,7 +98,8 @@
     "aggregator": "Third-party listing page (JamBase). Read with the web tools.",
     "search": "No readable page. Found by the weekly web search only.",
     "localist": "Localist campus calendar API. Read with: python -m tracker.fetch localist <url>",
-    "livewhale": "LiveWhale campus calendar JSON feed. Read with: python -m tracker.fetch livewhale <url>"
+    "livewhale": "LiveWhale campus calendar JSON feed. Read with: python -m tracker.fetch livewhale <url>",
+    "communico": "Communico library calendar feed (<library>.libnet.info/eeventcaldata). Read with: python -m tracker.fetch communico <url>"
   },
   "source_status": {
     "confirmed": "Read during setup and it lists events.",
@@ -523,6 +524,53 @@
       ],
       "notes": "University of Denver's performing arts center, Denver (Denver County). The feed is DU's campus calendar filtered to the Newman Center's own listings: its Newman Center Presents season (concerts, dance, family shows) and outside presenters tagged Community Performance, including the Denver Post's Pen & Podium author series. Lamont School of Music recitals and DU Theatre are not in this feed and are out of scope. List every event in the feed. Set venue to '<hall>, Newman Center' (e.g. 'Gates Concert Hall, Newman Center'). If venue is null, open the event's url, and skip the event if it isn't at the Newman Center. `name` is the featured performer, company or author, without a presenter prefix: 'Cherry Creek Dance: The Nutcracker' gives name 'Cherry Creek Dance', title 'The Nutcracker'. 'Symphony of the Rockies presents Messiah' gives name 'Symphony of the Rockies', title 'Messiah'. 'Friends of Chamber Music: Nikolai Lugansky, piano' gives name 'Nikolai Lugansky', title 'Piano recital (Friends of Chamber Music)'. When the title is only the performer's name, use the kind of show from `about` as title, e.g. 'Concert'. Write names in normal case, not ALL CAPS. Pen & Podium: name is the author, title is 'Pen & Podium: <book>' using the book `about` names (e.g. name 'Virginia Evans', title 'Pen & Podium: The Correspondent'), or just 'Pen & Podium'. The 2026-27 series is sold out, but the box office keeps a waitlist, so public is true. Each run, also do one search for Pen & Podium dates the DU calendar doesn't list yet, e.g. \"Pen & Podium\" Denver Post 2027. The series is always at the Newman Center.",
       "homepage": "https://newmancenterpresents.com/"
+    },
+    {
+      "slug": "denver-public-library",
+      "name": "Denver Public Library",
+      "aliases": [
+        "DPL",
+        "DPL Spotlights",
+        "One Book One Denver"
+      ],
+      "kind": "venue",
+      "region": "default",
+      "discover": true,
+      "sources": [
+        {
+          "url": "https://www.denverlibrary.org/library-lineup/spotlights",
+          "type": "html",
+          "status": "confirmed"
+        },
+        {
+          "url": "https://www.denverlibrary.org/library-lineup/obod",
+          "type": "html",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "Denver Public Library's big author events, on two pages. DPL Spotlights is its author-talk and live-conversation series (past guests: Tommy Orange, Peter Heller, Hua Hsu). One Book One Denver is the citywide read, with events from August into September and the author's talk at the end. Don't use the library's LibCal calendar: in December 2026 it held no author talks across 200 days of listings. In December 2026 both pages were between seasons ('Updated list coming soon!' and a thank-you note). An empty page is expected, not a failure. From the One Book page, list only events with a named author, director or speaker. Skip crafts, book clubs and exhibits. Many events are at Central Library (10 W. 14th Ave. Pkwy, Denver County). Others are at partner sites such as MCA Denver at the Holiday Theater, so take the county from the venue's address. Events need free registration, so public is true. Each run, also do one search for talks the pages don't list yet, e.g. \"Denver Public Library\" author talk 2027.",
+      "homepage": "https://www.denverlibrary.org/library-lineup"
+    },
+    {
+      "slug": "boulder-public-library",
+      "name": "Boulder Public Library",
+      "aliases": [
+        "Boulder Public Library District",
+        "BPLD Presents",
+        "One Book One Boulder"
+      ],
+      "kind": "venue",
+      "region": "default",
+      "discover": false,
+      "sources": [
+        {
+          "url": "https://boulderlibrary.libnet.info/eeventcaldata",
+          "type": "communico",
+          "status": "confirmed"
+        }
+      ],
+      "notes": "Boulder Public Library District's calendar: Main Library (1001 Arapahoe Ave) and its branches, all in Boulder County. The fetcher already drops canceled events and events with no adult audience. Keep only author talks, readings and book launches, lectures and conversations with a named speaker, film screenings with the filmmaker present, and One Book One Boulder events. Skip anything with recurring: true. Also skip story times, book clubs, writing groups, classes and workshops, the makerspaces (BLDG 61, STUDIO 24), tax help, citizenship classes, community-led recitals and meetups, the Spotlight open stage, the film series (Docs After Dark, Boulder Movie Club, Saturday Classics, Film Socials, Crafternoon Films) and gallery tours. `name` is the speaker, taken from title or about. If neither names anyone, open the url. Set venue to '<venue>, Boulder Public Library' (e.g. 'Canyon Theater, Boulder Public Library'), using location when venue is null. Author talks usually run in the Canyon Theater. In December 2026 the feed held no author talks for winter or spring. The 2025 spring program booklet came out in January, so expect listings around then.",
+      "homepage": "https://boulderlibrary.org/"
     }
   ],
   "kinds": {

@@ -6,6 +6,7 @@ Usage (from the repo root):
     python -m tracker.fetch tribe <api-url>
     python -m tracker.fetch localist <api-url>
     python -m tracker.fetch livewhale <api-url>
+    python -m tracker.fetch communico <api-url>
     python -m tracker.fetch rendered <page-url>
 
 seated    Seated's public tour feed (the JSON the artist's own widget loads).
@@ -19,7 +20,12 @@ livewhale LiveWhale campus calendar JSON (/live/json/events/...). Prints one
           line per run of shows on consecutive days, with start, end, the
           hall, the calendar's tags and the first 300 characters of the
           description. Canceled shows are left out.
-rendered  Loads the page in headless Chromium so JavaScript-built tour lists
+communico Communico library calendar (<library>.libnet.info/eeventcaldata).
+          Asks for the next 180 days. Prints one line per title with its
+          first date, how many times it occurs, ages, tags and the first 300
+          characters of the description. Leaves out canceled and moved
+          events and events with no adult audience.
+rendered Loads the page in headless Chromium so JavaScript-built tour lists
           appear, then prints the visible text, followed by a DATES IN PAGE
           MARKUP section pairing each machine-readable date with its nearby
           text, because widgets often show "May 14" with no year.
@@ -33,6 +39,7 @@ import html
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 
 UA = "rabbitbrush-event-tracker (+https://rabbitbrush.net)"
@@ -202,6 +209,60 @@ def livewhale_events(pages: list[dict]) -> list[dict]:
     return sorted(out, key=lambda x: x["start"] or "")
 
 
+ADULT_AGES = ("Ages 18+", "All ages")
+
+
+def communico_events(items: list[dict]) -> list[dict]:
+    """The feed returns one item per occurrence, and its recurring_id is set
+    even on one-off events. Group occurrences by title instead, as for
+    Localist. Leave out canceled (changed 1) and moved (changed 3) items,
+    whose replacements are listed separately, and events with no adult
+    audience (story times and teen programs)."""
+    by_title: dict = {}
+    for e in items:
+        if str(e.get("changed")) in ("1", "3") or str(e.get("private_event")) == "1":
+            continue
+        if not any(a in (e.get("ages") or "") for a in ADULT_AGES):
+            continue
+        key = " ".join((e.get("title") or str(e.get("id"))).lower().split())
+        by_title.setdefault(key, []).append(e)
+    out = []
+    for group in by_title.values():
+        group.sort(key=lambda e: e.get("raw_start_time") or "")
+        e = group[0]
+        start = e.get("raw_start_time") or ""
+        out.append({
+            "title": _plain(e.get("title")),
+            "sub_title": _plain(e.get("sub_title")) or None,
+            "start": start[:10] or None,
+            "time_local": _clock(start.replace(" ", "T")) if start[11:16] not in ("", "00:00") else None,
+            "occurrences": len(group),
+            "recurring": len(group) > 1,
+            "venue": e.get("venues") or None,
+            "location": e.get("location") or None,
+            "ages": e.get("ages") or None,
+            "tags": e.get("tags") or None,
+            "cost": e.get("registration_cost") if e.get("registration_cost") not in (None, "", "0") else None,
+            "url": e.get("url"),
+            "about": _plain(e.get("description") or e.get("long_description"))[:300] or None,
+        })
+    return sorted(out, key=lambda x: x["start"] or "")
+
+
+def fetch_communico(url: str, days: int = 180) -> None:
+    req_json = json.dumps({"private": False, "date": dt.date.today().isoformat(), "days": days,
+                           "locations": [], "ages": [], "types": []}, separators=(",", ":"))
+    query = urllib.parse.urlencode({"event_type": 0, "req": req_json})
+    req = urllib.request.Request(f"{url.split('?')[0]}?{query}", headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        items = json.load(r)
+    events = communico_events(items)
+    for ev in events:
+        print(json.dumps(ev, ensure_ascii=False))
+    if not events:
+        print("(no upcoming events in the feed)")
+
+
 def fetch_livewhale(url: str) -> None:
     base = url.split("?")[0].rstrip("/")
     if "/response_fields/" not in base:
@@ -267,7 +328,7 @@ def fetch_rendered(url: str, channel: str | None = None) -> None:
 
 def main(argv=None) -> int:
     args = argv if argv is not None else sys.argv[1:]
-    if len(args) < 2 or args[0] not in ("seated", "tribe", "localist", "livewhale", "rendered"):
+    if len(args) < 2 or args[0] not in ("seated", "tribe", "localist", "livewhale", "communico", "rendered"):
         print(__doc__)
         return 2
     kind, url = args[0], args[1]
@@ -280,6 +341,8 @@ def main(argv=None) -> int:
         fetch_localist(url)
     elif kind == "livewhale":
         fetch_livewhale(url)
+    elif kind == "communico":
+        fetch_communico(url)
     else:
         fetch_rendered(url, channel=args[2] if len(args) > 2 else None)
     return 0
