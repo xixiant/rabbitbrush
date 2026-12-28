@@ -61,7 +61,7 @@ Open each `url` in `annual.json` with your web tools:
 python -m tracker.rules merge candidates.json
 ```
 
-This drops past, undated, private, and out-of-region events, removes duplicates, updates `events.json`, and records new events in `state/sent.json`. Keep its printed report.
+This drops past, undated and private events, marks which are close to home, removes duplicates, updates `events.json`, and records new events in `state/sent.json`. Keep its printed report.
 
 ## 4. Write the summary
 

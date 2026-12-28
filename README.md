@@ -13,7 +13,8 @@ The site is hand-written HTML, with no build step. GitHub Pages serves the repo 
 - `events.html` only redirects old links to the home page, keeping any `#everywhere+places` filter.
 - `quiz/` is the shrub quiz. Rebuild its questions and photos from the deck with `python quiz/build_quiz.py "<path>/Plants of Roxborough.pptx"`. The answer key lives in that script.
 - `.nojekyll` tells Pages to serve files as-is.
-- No `CNAME` yet. Add one containing `rabbitbrush.net` when the domain's DNS is ready.
+- `CNAME` holds the domain, `rabbitbrush.net`.
+- `REPLICATE.md` explains how to rebuild the site and the weekly check from scratch, and holds the scheduled task's stored prompt. The About page links to it.
 
 ## Tracker
 
@@ -32,7 +33,7 @@ authors.json ──► fetcher: fetch → strip → hash → diff ──► chan
 home page (index.html) ◄── fetches /events.json at view time
 ```
 
-**Why the split:** the scheduled task's shell can only reach GitHub and package registries. It reads web pages only through its own web tools, which return summaries rather than raw HTML. GitHub Actions has full network access, so the hash-and-diff work will live there.
+**Why the split:** the scheduled task reads most pages through its web tools, which return summaries rather than raw HTML. Its shell has full network access, which the feed readers need. The planned fetcher would hash and compare raw pages in GitHub Actions, so the task could skip those that haven't changed.
 
 **Rule of thumb:** code decides whether an event is upcoming, in a region, or a duplicate. Claude reads messy pages and judges fuzzy questions, such as whether a school seminar is open to the public.
 
@@ -98,7 +99,7 @@ Region rules are defined under `regions`. Each entry uses one.
   - MA: the whole state
 - **Both rules:** virtual events always match.
 
-Matching is by county, so every in-person US candidate needs `state` and `county`. A candidate with no county in a county-listed state is dropped and reported.
+Matching is by county, so every in-person US candidate needs `state` and `county`. A candidate with no county in a county-listed state is still published, but not as `near`, and the report lists it.
 
 ### Adding someone
 

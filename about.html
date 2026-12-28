@@ -31,8 +31,19 @@
     </ul>
     <p>The 'everything everywhere' button shows the rest.</p>
 
+    <h2>The weekly check</h2>
+    <p>Claude, an AI model made by Anthropic, checks for events every Monday morning:</p>
+    <ol>
+      <li>It reads the event page or calendar feed of each person and place that has one.</li>
+      <li>It searches the web for events those pages miss.</li>
+      <li>A Python script drops past, undated and private events, merges duplicates and marks what is close to home.</li>
+      <li>Claude publishes the new list and reports any page it couldn't read.</li>
+    </ol>
+    <p>Claude reads the pages and the script applies the rules, so dates and places are handled the same way every week. Claude can still miss an event or misread a page. Check the event's own link before you go.</p>
+    <p>To build something like it, start with the <a href="https://github.com/xixiant/rabbitbrush/blob/main/REPLICATE.md">step-by-step guide</a>. It is written so that another AI model can follow it. Claude's <a href="https://github.com/xixiant/rabbitbrush/blob/main/tracker/TASK.md">weekly instructions</a> and <a href="https://github.com/xixiant/rabbitbrush/tree/main/tracker">the scripts</a> are public too.</p>
+
     <h2>Languages</h2>
-    <p>The pages are plain HTML and CSS. JavaScript fills in the event list and runs the shrub quiz. Python sorts the events by date and place and removes duplicates. The event data is stored as JSON.</p>
+    <p>The pages are plain HTML and CSS. JavaScript fills in the event list and runs the shrub quiz. Python applies the event rules. The event data is stored as JSON.</p>
 
     <h2>Font</h2>
     <p>The font is <a href="https://www.brailleinstitute.org/freefont/">Atkinson Hyperlegible Next</a> from the Braille Institute. It is designed to help readers with low vision tell similar letters and numbers apart. It is free to use under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
