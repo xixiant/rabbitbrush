@@ -18,8 +18,17 @@
   <hr>
 
   <main class="about">
-    <h2>What it does</h2>
-    <p>This site reports upcoming events by a short list of authors and performers, plus events at a few bookstores and campuses. The <a href="list.html">full list</a> is checked every Monday.</p>
+    <h2>This site</h2>
+    <p>This site started in 2025 as an anti-
+    <a href="https://pluralistic.net/2023/01/21/potemkin-ai/#hey-guys">
+      enshittification</a> project. I use the domain to create pleasant urls 
+      for self-hosted services run on my microserver (nextcloud, jellyfin, 
+      joplin, immich, an ever-increasing list) that are accessible via tailscale.<br>
+      <p>
+        The site lists 
+      upcoming events by a short list of authors and performers, plus events 
+      at a few bookstores and campuses. The <a href="list.html">full list</a> 
+      is checked every Monday.</p>
     <p>The home page starts with online events and events in these areas:</p>
     <ul>
       <li>Colorado's Front Range and high country</li>
@@ -43,7 +52,12 @@
     <p>To build something like it, start with the <a href="https://github.com/xixiant/rabbitbrush/blob/main/REPLICATE.md">step-by-step guide</a>. It is written so that another AI model can follow it. Claude's <a href="https://github.com/xixiant/rabbitbrush/blob/main/tracker/TASK.md">weekly instructions</a> and <a href="https://github.com/xixiant/rabbitbrush/tree/main/tracker">the scripts</a> are public too.</p>
 
     <h2>Languages</h2>
-    <p>The pages are plain HTML and CSS. JavaScript fills in the event list and runs the shrub quiz. Python applies the event rules. The event data is stored as JSON.</p>
+    <ul>
+      <li>HTML and CSS: most pages</li>
+      <li>Javascript: event list, shrub quiz</li>
+      <li>Python: sorting events and removing duplicates</li>
+      <li>JSON: stores the event data</li>
+    </ul>
 
     <h2>Font</h2>
     <p>The font is <a href="https://www.brailleinstitute.org/freefont/">Atkinson Hyperlegible Next</a> from the Braille Institute. It is designed to help readers with low vision tell similar letters and numbers apart. It is free to use under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
