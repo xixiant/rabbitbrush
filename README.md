@@ -8,7 +8,8 @@ The site is hand-written HTML, with no build step. GitHub Pages serves the repo 
 
 - `index.html` is the home page. Its event list reads `events.json` and `authors.json` in the browser, so the weekly run updates it with no render.
 - `list.html` is 'who's on the list': `authors.json` grouped by kind with upcoming-event counts, plus `annual.json` as 'Every year'.
-- `site.css` styles both pages. The font is Atkinson Hyperlegible Next (SIL Open Font License), self-hosted in `fonts/` with its license. `fonts/fonts.css` declares it for all pages, the quiz included.
+- `about.html` says what the site does, the areas it covers, the languages and the font. Update its area list by hand when the `default` region in `authors.json` changes.
+- `site.css` styles all three pages. The font is Atkinson Hyperlegible Next (SIL Open Font License), self-hosted in `fonts/` with its license. `fonts/fonts.css` declares it for all pages, the quiz included.
 - `events.html` only redirects old links to the home page, keeping any `#everywhere+places` filter.
 - `quiz/` is the shrub quiz. Rebuild its questions and photos from the deck with `python quiz/build_quiz.py "<path>/Plants of Roxborough.pptx"`. The answer key lives in that script.
 - `.nojekyll` tells Pages to serve files as-is.
